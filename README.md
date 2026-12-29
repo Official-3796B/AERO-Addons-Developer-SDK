@@ -2,15 +2,6 @@
 
 Create optional C++ add-ons for LemLib/VEX V5. **Open SDK, private production features.** Maintained by Bird’s Aren’t Real (RECF Team 3796B).
 
-The SDK scaffolds new isolated features, produces deterministic source archives and validates local candidate metadata. Anyone can use it without a team password, production repository access, PROS CLI or access to any existing add-on. Nothing is downloaded or installed by these tools.
-
-| Repository | Purpose |
-| --- | --- |
-| **This public Developer SDK** | Starter tools, API contract, submission instructions and fictional examples. |
-| Private PlusLib Depot | Owner-reviewed real feature source, metadata, tuning guides, and private release staging. |
-| Encrypted distribution depot | Authenticated ciphertext only; the Marketplace must authenticate before it reads the catalog or downloads a selected feature. |
-
-The catalog in this repository is deliberately **empty**. It is a schema example and local scratch starting point, not a list of production features. The sample C++ in the tutorial and tests is fictional. Neither it nor any locally produced ZIP is an official Marketplace feature, and the Marketplace does not accept a contributor's local candidate index.
 
 ## Start here
 
