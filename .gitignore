@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+staging/
+*.zip
+.DS_Store
