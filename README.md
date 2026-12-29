@@ -1,4 +1,4 @@
-# PlusLib Developer SDK
+# AERO Addons Developer SDK
 
 Create optional C++ add-ons for LemLib/VEX V5. **Open SDK, private production features.** Maintained by Bird’s Aren’t Real (RECF Team 3796B).
 

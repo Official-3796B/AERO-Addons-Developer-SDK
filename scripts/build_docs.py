@@ -37,7 +37,7 @@ def page(key,title,description,body):
     PAGES[key]=(title,description,body)
 
 
-page("index","Develop a PlusLib feature","A public, offline developer toolkit for building optional C++ add-ons for vanilla LemLib. Learn each step from the first header to private release review.",'''
+page("index","Develop an AERO Addons feature","A public, offline developer toolkit for building optional C++ add-ons for vanilla LemLib. Learn each step from the first header to private release review.",'''
 <div class="inline-actions"><a class="primary" href="setup.html">Start development</a><a class="secondary" href="''' + RELEASE + '''">Download the SDK</a></div>
 <div class="workflow">
 <h2>From your source to a released feature</h2>
@@ -699,13 +699,13 @@ def render(key):
 <meta name="color-scheme" content="light">
 <meta name="description" content="{escape(description)}">
 <meta name="referrer" content="no-referrer">
-<title>{escape(title)} · PlusLib Developer SDK</title>
+<title>{escape(title)} · AERO Addons Developer SDK</title>
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/sdk.css">
 <script defer src="assets/sdk.js"></script>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
-<header class="site-header"><a class="brand" href="index.html"><img class="brand-mark" src="assets/mark.svg" width="33" height="33" alt=""><span class="brand-text">PlusLib<span>Developer SDK</span></span></a><div class="header-actions"><a class="repo-link" href="{REPO}">GitHub</a><a class="download" href="{RELEASE}">Download SDK</a></div></header>
+<header class="site-header"><a class="brand" href="index.html"><img class="brand-mark" src="assets/mark.svg" width="33" height="33" alt=""><span class="brand-text">AERO Addons<span>Developer SDK</span></span></a><div class="header-actions"><a class="repo-link" href="{REPO}">GitHub</a><a class="download" href="{RELEASE}">Download SDK</a></div></header>
 <details class="mobile-nav"><summary>Documentation · {escape(LABELS[key])}</summary><nav aria-label="Mobile documentation">{nav_html}</nav></details>
 <div class="site-layout">
 <aside class="sidebar"><nav aria-label="Documentation">{nav_html}</nav><p class="sidebar-note">Public development tools · fictional examples only.<br><br>Bird’s Aren’t Real<br>RECF Team 3796B</p></aside>
