@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Follow a fictional number-window utility from empty folder to C++ API, example robot usage, tests, and a verifiable candidate ZIP.">
+<meta name="referrer" content="no-referrer">
+<title>Build your first header-only helper · PlusLib Developer SDK</title>
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/sdk.css">
+<script defer src="assets/sdk.js"></script>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header"><a class="brand" href="index.html"><img class="brand-mark" src="assets/mark.svg" width="33" height="33" alt=""><span class="brand-text">PlusLib<span>Developer SDK</span></span></a><div class="header-actions"><a class="repo-link" href="https://github.com/Official-3796B/PlusLib-Developer-SDK">GitHub</a><a class="download" href="https://github.com/Official-3796B/PlusLib-Developer-SDK/releases/latest">Download SDK</a></div></header>
+<details class="mobile-nav"><summary>Documentation · Header-only helper</summary><nav aria-label="Mobile documentation"><p class='nav-heading'>Start here</p><a class="nav-item" href="index.html">Overview</a><a class="nav-item" href="setup.html">Set up tools</a><a class="nav-item" href="architecture.html">Architecture &amp; ownership</a><p class='nav-heading'>Build a feature</p><a class="nav-item" href="helper.html" aria-current="page">Header-only helper</a><a class="nav-item" href="native.html">Compiled native add-on</a><a class="nav-item" href="package.html">SDK commands &amp; schema</a><a class="nav-item" href="relationships.html">Dependencies &amp; conflicts</a><p class='nav-heading'>Prove &amp; deliver</p><a class="nav-item" href="testing.html">Test on host and VEX</a><a class="nav-item" href="feature-docs.html">API &amp; tuning guides</a><a class="nav-item" href="operations.html">Install, update, rollback</a><a class="nav-item" href="submit.html">Private submission</a><p class='nav-heading'>Reference</p><a class="nav-item" href="faq.html">FAQ &amp; troubleshooting</a></nav></details>
+<div class="site-layout">
+<aside class="sidebar"><nav aria-label="Documentation"><p class='nav-heading'>Start here</p><a class="nav-item" href="index.html">Overview</a><a class="nav-item" href="setup.html">Set up tools</a><a class="nav-item" href="architecture.html">Architecture &amp; ownership</a><p class='nav-heading'>Build a feature</p><a class="nav-item" href="helper.html" aria-current="page">Header-only helper</a><a class="nav-item" href="native.html">Compiled native add-on</a><a class="nav-item" href="package.html">SDK commands &amp; schema</a><a class="nav-item" href="relationships.html">Dependencies &amp; conflicts</a><p class='nav-heading'>Prove &amp; deliver</p><a class="nav-item" href="testing.html">Test on host and VEX</a><a class="nav-item" href="feature-docs.html">API &amp; tuning guides</a><a class="nav-item" href="operations.html">Install, update, rollback</a><a class="nav-item" href="submit.html">Private submission</a><p class='nav-heading'>Reference</p><a class="nav-item" href="faq.html">FAQ &amp; troubleshooting</a></nav><p class="sidebar-note">Public development tools · fictional examples only.<br><br>Bird’s Aren’t Real<br>RECF Team 3796B</p></aside>
+<main id="main" tabindex="-1">
+<article>
+<div class="breadcrumb"><a href="index.html">Developer SDK</a><span aria-hidden="true">/</span>Header-only helper</div>
+<h1>Build your first header-only helper</h1><p class="lede">Follow a fictional number-window utility from empty folder to C++ API, example robot usage, tests, and a verifiable candidate ZIP.</p>
+<details class="mobile-toc"><summary>On this page</summary><nav aria-label="Sections"><a href="#scaffold">1. Scaffold your feature</a><a href="#implementation">2. Implement the C++ header</a><a href="#host-test">3. Write and run host tests</a><a href="#robot">4. Show safe robot usage</a><a href="#document">5. Document how to use it</a><a href="#stage">6. Stage and verify</a></nav></details>
+<section><h2 id="scaffold">1. Scaffold your feature</h2>
+<p>The example checks whether a numeric reading is in an inclusive interval. It has no hardware ownership, side effects, or dependencies. It is intentionally fictional.</p>
+<div class="codebox"><div class="codebar"><span>Terminal · SDK root</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>python3 scripts/feature_release.py init \
+  --id number-window-demo --kind helper \
+  --name &quot;Number Window (fictional)&quot; \
+  --description &quot;Checks whether a reading is inside an interval.&quot; \
+  --out ../private-contribution/extensions/number-window-demo</code></pre></div><div class="codebox"><div class="codebar"><span>Generated layout</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>private-contribution/extensions/number-window-demo/
+  feature.json
+  README.md
+  files/
+    include/pluslib_extensions/number-window-demo/api.hpp</code></pre></div><p>Open <code>feature.json</code> and confirm the generated ID, kind, entry header and compatibility lists. Edit its display name or description if your design changes. Do not add a compiler flag, external path or URL. See <a href="package.html#recipe">the complete recipe contract</a>.</p></section><section><h2 id="implementation">2. Implement the C++ header</h2>
+<p>Replace the generated midpoint demonstration in the exact package entry header with this simple interface. The only source file belongs to the helper's own directory.</p>
+<div class="codebox"><div class="codebar"><span>C++ · files/include/pluslib_extensions/number-window-demo/api.hpp</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>#pragma once
+namespace pluslib_extensions::feature_number_window_demo {
+constexpr bool inWindow(double reading, double lower, double upper) {
+    return lower &lt;= upper &amp;&amp; lower &lt;= reading &amp;&amp; reading &lt;= upper;
+}
+}  // namespace pluslib_extensions::feature_number_window_demo</code></pre></div><p>The function returns <code>true</code> for ordered inclusive bounds and <code>false</code> if the bounds are reversed or the reading is outside the range. The reading and bounds must share units. A NaN input compares false; for a real device, validate finite values and sensor status separately before feeding them into decision logic.</p><p><code>constexpr</code> makes simple compile-time assertions possible. There is no global object, hardware or task. A namespace is not a folder, but we make the namespace feature-specific to avoid symbol collisions.</p></section><section><h2 id="host-test">3. Write and run host tests</h2>
+<p>Store tests outside <code>files/</code>; the source ZIP contains only the files needed by the user's feature. Save the following as <code>extensions/number-window-demo/tests/test.cpp</code> in your private contribution directory.</p>
+<div class="codebox"><div class="codebar"><span>C++ · tests/test.cpp</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>#include &quot;pluslib_extensions/number-window-demo/api.hpp&quot;
+#include &lt;cassert&gt;
+#include &lt;limits&gt;
+
+using pluslib_extensions::feature_number_window_demo::inWindow;
+static_assert(inWindow(15.0, 10.0, 20.0));
+static_assert(inWindow(10.0, 10.0, 20.0));
+static_assert(inWindow(20.0, 10.0, 20.0));
+static_assert(!inWindow(21.0, 10.0, 20.0));
+static_assert(!inWindow(15.0, 20.0, 10.0));
+
+int main() {
+    assert(!inWindow(std::numeric_limits&lt;double&gt;::quiet_NaN(),
+                     10.0, 20.0));
+    assert(!inWindow(9.9, 10.0, 20.0));
+}</code></pre></div><div class="codebox"><div class="codebar"><span>Terminal · SDK root, macOS/Linux/Git Bash with GCC/Clang</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>HELPER=../private-contribution/extensions/number-window-demo
+mkdir -p ../private-staging
+c++ -std=c++17 -Wall -Wextra -Werror \
+  -I &quot;$HELPER/files/include&quot; \
+  &quot;$HELPER/tests/test.cpp&quot; \
+  -o ../private-staging/window-test
+../private-staging/window-test</code></pre></div><p>With a compatible host compiler, these assertions should pass and the program should exit zero, normally producing no text. Adapt the compiler command for your actual Windows compiler. Record what you actually ran and the result. A passing host test does not verify sensor accuracy or robot firmware compatibility.</p></section><section><h2 id="robot">4. Show safe robot usage</h2>
+<p>In a disposable authorized LemLib test project, after the owner has installed an approved version of the corresponding feature, the robot uses the generated helper umbrella. The source entry header is what package-level tests include, not the normal robot API. For the fictional example below, imagine the feature has been accepted and installed in a test fixture. It is not a production installable package.</p>
+<div class="codebox"><div class="codebar"><span>C++ · illustrative safe src/main.cpp</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>#include &quot;main.h&quot;
+#include &quot;pluslib_extensions/api.hpp&quot;
+
+void initialize() {
+    pros::lcd::initialize();
+    const bool inRange =
+        pluslib_extensions::feature_number_window_demo::inWindow(
+            15.0, 10.0, 20.0);
+    pros::lcd::set_text(1, inRange ? &quot;Inside range&quot; : &quot;Outside range&quot;);
+}
+
+void disabled() {}
+void competition_initialize() {}
+void autonomous() {}
+void opcontrol() {
+    while (true) {
+        pros::delay(20);
+    }
+}</code></pre></div><aside class="note"><p><strong>No motion or sensor activation</strong></p><p>This main.cpp uses fixed illustrative numbers and displays a result. It does not create motors, upload firmware or read sensors. Keep existing robot entry points and adapt only the call when integrating into your own authorized test project.</p></aside></section><section><h2 id="document">5. Document how to use it</h2>
+<p>Replace the generated README with purpose, precise signature and invalid-input behavior, the include, a complete usage example, tuning/calibration guidance and actual validation evidence. This utility has no dynamic controller gain; its range is a user setting. Explain that bounds are chosen in the same units as measurements, and show how to test the boundaries. Never claim fixed numbers are universal settings.</p>
+<div class="codebox"><div class="codebar"><span>Markdown · extensions/number-window-demo/README.md (excerpt)</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code># Number Window (fictional)
+A header-only inclusive interval check.
+## Public API
+constexpr bool inWindow(double reading, double lower, double upper);
+- Returns true at either endpoint when lower &lt;= upper.
+- Returns false for reversed bounds, outside values and NaN readings.
+## Setup and example
+Include pluslib_extensions/api.hpp after authorized installation.
+## Calibration
+Measure representative readings. Choose bounds in the same units.
+Check one value below, inside, at each endpoint and above.
+## Tests
+Run the host assertions; record actual command and output.
+## Credits and license
+Identify the author&#x27;s original work and upstream notices.</code></pre></div><p>For a full reusable documentation template, see <a href="feature-docs.html">writing an API and tuning guide</a>.</p></section><section><h2 id="stage">6. Stage and verify</h2><div class="codebox"><div class="codebar"><span>Terminal · SDK root</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>python3 scripts/feature_release.py add \
+  --id number-window-demo --version 0.1.0 \
+  --source ../private-contribution/extensions/number-window-demo \
+  --out ../private-staging/window-010
+
+python3 scripts/feature_release.py check \
+  --index ../private-staging/window-010/feature-manifest-v3.json \
+  --prior feature-manifest-v3.json \
+  --asset ../private-staging/window-010/number-window-demo-0.1.0.zip \
+  --verify-tree ../private-contribution</code></pre></div><p>Expected: a source ZIP, candidate index and a verification report. No real package list or robot project is touched. Retain the source for review; the reviewer can recreate the artifact. Continue to <a href="native.html">the compiled native example</a> or <a href="submit.html">private submission</a>.</p></section>
+<nav class="page-nav" aria-label="Previous and next pages"><a href="architecture.html"><small>Previous</small>Architecture &amp; ownership</a><a class="next" href="native.html"><small>Next</small>Compiled native add-on</a></nav>
+<footer class="site-footer">Maintained by Bird’s Aren’t Real (RECF Team 3796B). Independent project, not endorsed by LemLib, VEX, PROS or RECF. <a href="https://github.com/Official-3796B/PlusLib-Developer-SDK/blob/main/LICENSE">MIT license</a>.</footer>
+</article></main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><a href="#scaffold">1. Scaffold your feature</a><a href="#implementation">2. Implement the C++ header</a><a href="#host-test">3. Write and run host tests</a><a href="#robot">4. Show safe robot usage</a><a href="#document">5. Document how to use it</a><a href="#stage">6. Stage and verify</a></aside>
+</div></body></html>

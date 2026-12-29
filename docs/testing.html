@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Learn the difference between structural verification, C++ behavior checks, actual firmware compilation, and supervised hardware testing.">
+<meta name="referrer" content="no-referrer">
+<title>Test your code on host and VEX · PlusLib Developer SDK</title>
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/sdk.css">
+<script defer src="assets/sdk.js"></script>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header"><a class="brand" href="index.html"><img class="brand-mark" src="assets/mark.svg" width="33" height="33" alt=""><span class="brand-text">PlusLib<span>Developer SDK</span></span></a><div class="header-actions"><a class="repo-link" href="https://github.com/Official-3796B/PlusLib-Developer-SDK">GitHub</a><a class="download" href="https://github.com/Official-3796B/PlusLib-Developer-SDK/releases/latest">Download SDK</a></div></header>
+<details class="mobile-nav"><summary>Documentation · Test on host and VEX</summary><nav aria-label="Mobile documentation"><p class='nav-heading'>Start here</p><a class="nav-item" href="index.html">Overview</a><a class="nav-item" href="setup.html">Set up tools</a><a class="nav-item" href="architecture.html">Architecture &amp; ownership</a><p class='nav-heading'>Build a feature</p><a class="nav-item" href="helper.html">Header-only helper</a><a class="nav-item" href="native.html">Compiled native add-on</a><a class="nav-item" href="package.html">SDK commands &amp; schema</a><a class="nav-item" href="relationships.html">Dependencies &amp; conflicts</a><p class='nav-heading'>Prove &amp; deliver</p><a class="nav-item" href="testing.html" aria-current="page">Test on host and VEX</a><a class="nav-item" href="feature-docs.html">API &amp; tuning guides</a><a class="nav-item" href="operations.html">Install, update, rollback</a><a class="nav-item" href="submit.html">Private submission</a><p class='nav-heading'>Reference</p><a class="nav-item" href="faq.html">FAQ &amp; troubleshooting</a></nav></details>
+<div class="site-layout">
+<aside class="sidebar"><nav aria-label="Documentation"><p class='nav-heading'>Start here</p><a class="nav-item" href="index.html">Overview</a><a class="nav-item" href="setup.html">Set up tools</a><a class="nav-item" href="architecture.html">Architecture &amp; ownership</a><p class='nav-heading'>Build a feature</p><a class="nav-item" href="helper.html">Header-only helper</a><a class="nav-item" href="native.html">Compiled native add-on</a><a class="nav-item" href="package.html">SDK commands &amp; schema</a><a class="nav-item" href="relationships.html">Dependencies &amp; conflicts</a><p class='nav-heading'>Prove &amp; deliver</p><a class="nav-item" href="testing.html" aria-current="page">Test on host and VEX</a><a class="nav-item" href="feature-docs.html">API &amp; tuning guides</a><a class="nav-item" href="operations.html">Install, update, rollback</a><a class="nav-item" href="submit.html">Private submission</a><p class='nav-heading'>Reference</p><a class="nav-item" href="faq.html">FAQ &amp; troubleshooting</a></nav><p class="sidebar-note">Public development tools · fictional examples only.<br><br>Bird’s Aren’t Real<br>RECF Team 3796B</p></aside>
+<main id="main" tabindex="-1">
+<article>
+<div class="breadcrumb"><a href="index.html">Developer SDK</a><span aria-hidden="true">/</span>Test on host and VEX</div>
+<h1>Test your code on host and VEX</h1><p class="lede">Learn the difference between structural verification, C++ behavior checks, actual firmware compilation, and supervised hardware testing.</p>
+<details class="mobile-toc"><summary>On this page</summary><nav aria-label="Sections"><a href="#levels">Four different kinds of evidence</a><a href="#host">Host C++ test checklist</a><a href="#arm">Actual ARM firmware validation</a><a href="#install-tests">Verify optional installation and ownership</a><a href="#hardware">Supervised calibration only</a><a href="#evidence">A reviewer-ready test report</a></nav></details>
+<section><h2 id="levels">Four different kinds of evidence</h2><div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Level</th><th scope="col">What you can prove</th><th scope="col">What it cannot prove</th></tr></thead><tbody><tr><td>SDK validation</td><td>Metadata, allowed paths, reproducible bytes, append-only records, known dependency/conflict selections.</td><td>Algorithm quality, ABI correctness, latency or real robot behavior.</td></tr><tr><td>Host unit tests</td><td>Deterministic pure calculations, edge cases, compiler diagnostics and host linkage.</td><td>PROS kernel/ARM linking, hardware timing and sensor accuracy.</td></tr><tr><td>ARM V5 compile &amp; link</td><td>Matching toolchain can compile/link source and actual consumer calls against supported kernels.</td><td>Real physical accuracy, stability, motor safety or competition eligibility.</td></tr><tr><td>Supervised robot tests</td><td>Measured behavior in a controlled setup, actual sensor and actuator conditions.</td><td>Universal correctness under unmeasured loads, battery conditions or fields.</td></tr></tbody></table></div><aside class="note"><p><strong>Be precise about test claims</strong></p><p>Separate host, simulation, compile/link and hardware results. If an actual robot was not tested, say so. Do not claim competition compliance solely because a program builds or runs.</p></aside></section><section><h2 id="host">Host C++ test checklist</h2>
+<p>Keep test source outside the package's <code>files/</code> tree and include the real isolated entry header. A helper usually links from its header only; a compiled add-on must explicitly compile/link its implementation .cpp files. Run normal, boundary, invalid and failure cases. For functions with state, test reset/reuse as well as startup. For time-dependent logic, inject a clock or simulate bounded sample intervals instead of calling real hardware.</p>
+<div class="codebox"><div class="codebar"><span>Terminal · examples and public tooling tests</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code># From the public SDK root
+python3 -m unittest discover -s tests -v
+
+# In your private source workspace, use the command
+# appropriate for the implementation files and include path.
+c++ -std=c++17 -Wall -Wextra -Werror \
+  -I /path/to/feature-owned/include \
+  /path/to/private/test.cpp \
+  -o /path/to/private/staging/host-test
+/path/to/private/staging/host-test</code></pre></div><p>The last command is a helper illustration with placeholders, not an exact OS path. See the <a href="helper.html#host-test">helper-specific</a> and <a href="native.html#test">native-specific</a> runnable examples. Add a native implementation .cpp to the compile command when required. If your compiler supports sanitizers, consider address/undefined-behavior checks on host builds; record the compiler and flags actually used.</p></section><section><h2 id="arm">Actual ARM firmware validation</h2>
+<ol><li>Create two clean disposable stock V5 projects, one per supported PROS kernel (4.2.1 and 4.2.2), both with vanilla LemLib 0.5.6. Inspect the project metadata to confirm these versions; never assume a folder name proves them.</li><li>Install the supported ARM compiler tooling from the trusted toolchain distribution. Confirm that your build system selects it (not your desktop compiler) using its reported version and target. Record the compiler and kernel versions in the review evidence.</li><li>For reviewed candidate integration, use a private test-only harness supplied or approved by the owner that takes the exact locally verified candidate bytes. Never edit the production trust root, impersonate the encrypted distribution, force a private package into a real user's cache, or install unreviewed firmware on a robot. If you cannot run an authorized test harness, submit your source/host tests and explicitly leave ARM assembly/installation verification to the owner.</li><li>Test the actual consumer header: the generated native umbrella or helper umbrella, with an example call in a test project's entry points. Link a V5 firmware output through the project's normal build process.</li><li>Repeat with all legal dependent combinations and prohibited combinations under the private authoritative catalog. Confirm the expected behavior and clean build changes, inspect any warnings and avoid firmware upload.</li></ol>
+<div class="codebox"><div class="codebar"><span>Terminal · when compiler is configured</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>arm-none-eabi-g++ --version
+arm-none-eabi-g++ -dumpmachine
+# Inspect a real locally linked test firmware if produced:
+arm-none-eabi-readelf -h bin/firmware.elf</code></pre></div><p>The actual firmware output path depends on your project/build setup. The above ELF path is illustrative: substitute the output your verified project actually produced. If your installed IDE/project uses GNU Make, a clean local build may be done with <code>make clean</code> then <code>make</code>, using that project's normal verified configuration. Do not run any upload command. The public SDK itself never requires PROS CLI or performs either type of build.</p>
+<aside class="note"><p><strong>Validate the exact artifact</strong></p><p>Private owner builds must be pinned to the same approved source package, metadata and compiler inputs tested in review. Passing a host test against a modified worktree does not prove a different staged ZIP works.</p></aside></section><section><h2 id="install-tests">Verify optional installation and ownership</h2>
+<p>On an authorized disposable fixture, record file hashes before installing. Preview should not modify project source, firmware or cache. Accepted install should change only owned files and the necessary generated archive/headers. Check that a second feature can be selected without overwriting the first. Verify invalid/stale version pins fail without changing files.</p>
+<p>Then update just one feature, confirm unrelated versions stay pinned, remove a dependent before its prerequisite and compare the final deleted/restored paths with the baseline. Removing the last native feature should restore the verified stock project files; compare against original snapshots. If a project has local edits, stop and inspect instead of bypassing ownership checks.</p>
+</section><section><h2 id="hardware">Supervised calibration only</h2>
+<p>If a real feature needs sensor or actuator trials, plan them separately from SDK packaging. Agree on a clear stop/disable mechanism, verify communication and position readings before commands, use a controlled area and appropriate supervision, and start with conservative settings under the team's ordinary safety procedures. No test here drives hardware, and no contributor is required to upload firmware just to demonstrate structural compatibility.</p>
+<p>Record exact measured values, conditions, units, calibration steps and edge cases in the private README. If you cannot responsibly test on hardware, state that. Do not use AI-generated code contrary to applicable competition rules.</p>
+</section><section><h2 id="evidence">A reviewer-ready test report</h2><div class="codebox"><div class="codebar"><span>Markdown · private test report template</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>## Environment
+- SDK revision:
+- Host OS / C++ compiler:
+- LemLib version: 0.5.6
+- Kernel 4.2.1 result:
+- Kernel 4.2.2 result:
+- ARM compiler exact version / target:
+
+## Reproduction
+1. Scaffold or clone the exact source revision.
+2. Run these exact host commands:
+3. Run add/check with the candidate index and source paths:
+4. Run authorized ARM compile/link steps:
+5. Verify legal/illegal combinations and stock restoration:
+
+## Results and limits
+- Exact artifact SHA-256:
+- Assertions / compile output:
+- Hardware trials actually performed, if any:
+- Untested hardware, conditions, or unresolved issues:
+- Credits and license:</code></pre></div><p>Keep the report in the private contribution repository. Remove secrets and actual production metadata from test logs. Do not upload sensitive logs to the generic public review issue.</p></section>
+<nav class="page-nav" aria-label="Previous and next pages"><a href="relationships.html"><small>Previous</small>Dependencies &amp; conflicts</a><a class="next" href="feature-docs.html"><small>Next</small>API &amp; tuning guides</a></nav>
+<footer class="site-footer">Maintained by Bird’s Aren’t Real (RECF Team 3796B). Independent project, not endorsed by LemLib, VEX, PROS or RECF. <a href="https://github.com/Official-3796B/PlusLib-Developer-SDK/blob/main/LICENSE">MIT license</a>.</footer>
+</article></main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><a href="#levels">Four different kinds of evidence</a><a href="#host">Host C++ test checklist</a><a href="#arm">Actual ARM firmware validation</a><a href="#install-tests">Verify optional installation and ownership</a><a href="#hardware">Supervised calibration only</a><a href="#evidence">A reviewer-ready test report</a></aside>
+</div></body></html>

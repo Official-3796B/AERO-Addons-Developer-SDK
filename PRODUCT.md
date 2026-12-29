@@ -1,0 +1,3 @@
+# Product: public PlusLib Developer SDK documentation
+
+The audience is developers learning how to author isolated optional C++ features for VEX V5 LemLib projects. The public surface teaches the offline SDK, fictional code, local validation, and a private contribution workflow; it does not expose protected production feature names, implementations, files, catalog entries, or credentials. Assume contributors know basic programming or can follow explicit file-by-file tutorials. Success means a contributor can create, compile, package, validate and submit a real feature privately without seeing the team's existing source.

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Manage optional features without silently adding unrelated ones, breaking their prerequisites or permitting incompatible selections.">
+<meta name="referrer" content="no-referrer">
+<title>Declare dependencies and conflicts · PlusLib Developer SDK</title>
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/sdk.css">
+<script defer src="assets/sdk.js"></script>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header"><a class="brand" href="index.html"><img class="brand-mark" src="assets/mark.svg" width="33" height="33" alt=""><span class="brand-text">PlusLib<span>Developer SDK</span></span></a><div class="header-actions"><a class="repo-link" href="https://github.com/Official-3796B/PlusLib-Developer-SDK">GitHub</a><a class="download" href="https://github.com/Official-3796B/PlusLib-Developer-SDK/releases/latest">Download SDK</a></div></header>
+<details class="mobile-nav"><summary>Documentation · Dependencies &amp; conflicts</summary><nav aria-label="Mobile documentation"><p class='nav-heading'>Start here</p><a class="nav-item" href="index.html">Overview</a><a class="nav-item" href="setup.html">Set up tools</a><a class="nav-item" href="architecture.html">Architecture &amp; ownership</a><p class='nav-heading'>Build a feature</p><a class="nav-item" href="helper.html">Header-only helper</a><a class="nav-item" href="native.html">Compiled native add-on</a><a class="nav-item" href="package.html">SDK commands &amp; schema</a><a class="nav-item" href="relationships.html" aria-current="page">Dependencies &amp; conflicts</a><p class='nav-heading'>Prove &amp; deliver</p><a class="nav-item" href="testing.html">Test on host and VEX</a><a class="nav-item" href="feature-docs.html">API &amp; tuning guides</a><a class="nav-item" href="operations.html">Install, update, rollback</a><a class="nav-item" href="submit.html">Private submission</a><p class='nav-heading'>Reference</p><a class="nav-item" href="faq.html">FAQ &amp; troubleshooting</a></nav></details>
+<div class="site-layout">
+<aside class="sidebar"><nav aria-label="Documentation"><p class='nav-heading'>Start here</p><a class="nav-item" href="index.html">Overview</a><a class="nav-item" href="setup.html">Set up tools</a><a class="nav-item" href="architecture.html">Architecture &amp; ownership</a><p class='nav-heading'>Build a feature</p><a class="nav-item" href="helper.html">Header-only helper</a><a class="nav-item" href="native.html">Compiled native add-on</a><a class="nav-item" href="package.html">SDK commands &amp; schema</a><a class="nav-item" href="relationships.html" aria-current="page">Dependencies &amp; conflicts</a><p class='nav-heading'>Prove &amp; deliver</p><a class="nav-item" href="testing.html">Test on host and VEX</a><a class="nav-item" href="feature-docs.html">API &amp; tuning guides</a><a class="nav-item" href="operations.html">Install, update, rollback</a><a class="nav-item" href="submit.html">Private submission</a><p class='nav-heading'>Reference</p><a class="nav-item" href="faq.html">FAQ &amp; troubleshooting</a></nav><p class="sidebar-note">Public development tools · fictional examples only.<br><br>Bird’s Aren’t Real<br>RECF Team 3796B</p></aside>
+<main id="main" tabindex="-1">
+<article>
+<div class="breadcrumb"><a href="index.html">Developer SDK</a><span aria-hidden="true">/</span>Dependencies &amp; conflicts</div>
+<h1>Declare dependencies and conflicts</h1><p class="lede">Manage optional features without silently adding unrelated ones, breaking their prerequisites or permitting incompatible selections.</p>
+<details class="mobile-toc"><summary>On this page</summary><nav aria-label="Sections"><a href="#semantics">Understand the relationship rules</a><a href="#sandbox-graph">Create a fictional native graph</a><a href="#test-selection">Check combinations before submission</a><a href="#external">Private production relationship references</a></nav></details>
+<section><h2 id="semantics">Understand the relationship rules</h2><div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Relationship</th><th scope="col">Meaning</th><th scope="col">Example behavior</th></tr></thead><tbody><tr><td><code>requires</code></td><td>One native feature needs another native feature in the same effective selection.</td><td>If the dependency is absent, a selection is invalid. The official installer can preview the required closure.</td></tr><tr><td><code>conflicts</code></td><td>These IDs must never be active together. Either type may declare a conflict.</td><td>Both orderings must fail. The installer should never auto-remove an unrelated feature to resolve it.</td></tr></tbody></table></div><p>A helper is deliberately header-only and cannot declare prerequisites under this schema. Only native features may require native features. A conflict can be between native/native or helper/native/helper. Each relationship uses a unique actual feature ID in an authorized private context; do not disclose protected IDs in public issues. A feature cannot require or conflict with itself, declare duplicates, or list the same target in both arrays. Required relationships must be acyclic.</p><aside class="note"><p><strong>Make dependencies meaningful</strong></p><p>Declare a requirement only when the dependent package calls the required package or genuinely cannot function safely without it. Do not add speculative dependencies or bundle unrelated features.</p></aside></section><section><h2 id="sandbox-graph">Create a fictional native graph</h2>
+<p>This tutorial assumes the <a href="native.html">sample mean example</a> is already staged at 0.1.0. Create a second independent native candidate as a fictional alternative; then create a third feature that requires the original native package and conflicts with this alternative. This demonstrates both constraints without revealing real names.</p>
+<div class="codebox"><div class="codebar"><span>Terminal · optional alternative</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>python3 scripts/feature_release.py init \
+  --id alternate-demo --kind native-additive \
+  --name &quot;Alternate (fictional)&quot; \
+  --description &quot;Fictional alternative for conflict testing.&quot; \
+  --out ../private-contribution/extensions/alternate-demo
+
+python3 scripts/feature_release.py add \
+  --index ../private-staging/mean-010/feature-manifest-v3.json \
+  --id alternate-demo --version 0.1.0 \
+  --source ../private-contribution/extensions/alternate-demo \
+  --out ../private-staging/alternate-010</code></pre></div><div class="codebox"><div class="codebar"><span>Terminal · dependent fictional candidate</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>python3 scripts/feature_release.py init \
+  --id sample-filter-demo --kind native-additive \
+  --name &quot;Sample Filter (fictional)&quot; \
+  --description &quot;Demonstrates dependency and conflict declarations.&quot; \
+  --requires sample-mean-demo \
+  --conflicts alternate-demo \
+  --out ../private-contribution/extensions/sample-filter-demo
+
+python3 scripts/feature_release.py add \
+  --index ../private-staging/alternate-010/feature-manifest-v3.json \
+  --id sample-filter-demo --version 0.1.0 \
+  --source ../private-contribution/extensions/sample-filter-demo \
+  --out ../private-staging/filter-010</code></pre></div><p>The scaffold is placeholder code and intentionally not a real filter. Its recipe shows the relationship arrays. Keep these examples local and never submit them unchanged.</p><div class="codebox"><div class="codebar"><span>JSON · relationship fields in the fictional recipe</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>&quot;requires&quot;: [&quot;sample-mean-demo&quot;],
+&quot;conflicts&quot;: [&quot;alternate-demo&quot;]</code></pre></div></section><section><h2 id="test-selection">Check combinations before submission</h2><div class="codebox"><div class="codebar"><span>Terminal · allowed exact selection</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>python3 scripts/feature_release.py check \
+  --index ../private-staging/filter-010/feature-manifest-v3.json \
+  --select sample-mean-demo:0.1.0 \
+  --select sample-filter-demo:0.1.0</code></pre></div><div class="codebox"><div class="codebar"><span>Terminal · intentionally denied: missing dependency</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>python3 scripts/feature_release.py check \
+  --index ../private-staging/filter-010/feature-manifest-v3.json \
+  --select sample-filter-demo:0.1.0</code></pre></div><div class="codebox"><div class="codebar"><span>Terminal · intentionally denied: explicit conflict</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>python3 scripts/feature_release.py check \
+  --index ../private-staging/filter-010/feature-manifest-v3.json \
+  --select sample-filter-demo:0.1.0 \
+  --select alternate-demo:0.1.0 \
+  --select sample-mean-demo:0.1.0</code></pre></div><p>The first must exit successfully; the last two must fail. Reverse the argument order and confirm the conflict still fails. Use these tests to verify declarative constraints, not to claim code can actually link together. After private owner review, the authentic installers must also prove that removal of a required feature is denied while a dependent remains selected.</p></section><section><h2 id="external">Private production relationship references</h2>
+<p>The public SDK does not contain production IDs. If you are authorized to reference a private package, record the relationship in the private source recipe and test against the authorized source or using the owner's review fixture. A fresh local index cannot resolve that ID. The explicit <code>--allow-external</code> option permits unresolved relationship references in private candidate staging and emits a warning; it never validates them against any official catalog, bypasses authentication, or installs anything.</p>
+<p>Do not include the real relationship in a public issue, PR, error report or example. The authorized maintainer checks target identity, package kind, every actual version relationship and the full graph before accepting a contribution.</p>
+<div class="codebox"><div class="codebar"><span>Command form · private-only workspace</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>python3 scripts/feature_release.py add --allow-external \
+  --id sample-filter-demo --version 0.1.1 \
+  --index ../private-staging/filter-010/feature-manifest-v3.json \
+  --source ../private-contribution/extensions/sample-filter-demo \
+  --out ../private-staging/filter-review</code></pre></div><p>The command above shows option syntax only; the fictional graph resolves locally already. A real unresolved constraint belongs in your private candidate and must be explained privately to the owner.</p></section>
+<nav class="page-nav" aria-label="Previous and next pages"><a href="package.html"><small>Previous</small>SDK commands &amp; schema</a><a class="next" href="testing.html"><small>Next</small>Test on host and VEX</a></nav>
+<footer class="site-footer">Maintained by Bird’s Aren’t Real (RECF Team 3796B). Independent project, not endorsed by LemLib, VEX, PROS or RECF. <a href="https://github.com/Official-3796B/PlusLib-Developer-SDK/blob/main/LICENSE">MIT license</a>.</footer>
+</article></main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><a href="#semantics">Understand the relationship rules</a><a href="#sandbox-graph">Create a fictional native graph</a><a href="#test-selection">Check combinations before submission</a><a href="#external">Private production relationship references</a></aside>
+</div></body></html>

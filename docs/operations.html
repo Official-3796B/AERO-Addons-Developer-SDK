@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Understand the user&#x27;s project lifecycle and how independently optional packages preserve stock ownership. Learn the local version-update workflow for a contributor.">
+<meta name="referrer" content="no-referrer">
+<title>Install, update and roll back safely · PlusLib Developer SDK</title>
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/sdk.css">
+<script defer src="assets/sdk.js"></script>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header"><a class="brand" href="index.html"><img class="brand-mark" src="assets/mark.svg" width="33" height="33" alt=""><span class="brand-text">PlusLib<span>Developer SDK</span></span></a><div class="header-actions"><a class="repo-link" href="https://github.com/Official-3796B/PlusLib-Developer-SDK">GitHub</a><a class="download" href="https://github.com/Official-3796B/PlusLib-Developer-SDK/releases/latest">Download SDK</a></div></header>
+<details class="mobile-nav"><summary>Documentation · Install, update, rollback</summary><nav aria-label="Mobile documentation"><p class='nav-heading'>Start here</p><a class="nav-item" href="index.html">Overview</a><a class="nav-item" href="setup.html">Set up tools</a><a class="nav-item" href="architecture.html">Architecture &amp; ownership</a><p class='nav-heading'>Build a feature</p><a class="nav-item" href="helper.html">Header-only helper</a><a class="nav-item" href="native.html">Compiled native add-on</a><a class="nav-item" href="package.html">SDK commands &amp; schema</a><a class="nav-item" href="relationships.html">Dependencies &amp; conflicts</a><p class='nav-heading'>Prove &amp; deliver</p><a class="nav-item" href="testing.html">Test on host and VEX</a><a class="nav-item" href="feature-docs.html">API &amp; tuning guides</a><a class="nav-item" href="operations.html" aria-current="page">Install, update, rollback</a><a class="nav-item" href="submit.html">Private submission</a><p class='nav-heading'>Reference</p><a class="nav-item" href="faq.html">FAQ &amp; troubleshooting</a></nav></details>
+<div class="site-layout">
+<aside class="sidebar"><nav aria-label="Documentation"><p class='nav-heading'>Start here</p><a class="nav-item" href="index.html">Overview</a><a class="nav-item" href="setup.html">Set up tools</a><a class="nav-item" href="architecture.html">Architecture &amp; ownership</a><p class='nav-heading'>Build a feature</p><a class="nav-item" href="helper.html">Header-only helper</a><a class="nav-item" href="native.html">Compiled native add-on</a><a class="nav-item" href="package.html">SDK commands &amp; schema</a><a class="nav-item" href="relationships.html">Dependencies &amp; conflicts</a><p class='nav-heading'>Prove &amp; deliver</p><a class="nav-item" href="testing.html">Test on host and VEX</a><a class="nav-item" href="feature-docs.html">API &amp; tuning guides</a><a class="nav-item" href="operations.html" aria-current="page">Install, update, rollback</a><a class="nav-item" href="submit.html">Private submission</a><p class='nav-heading'>Reference</p><a class="nav-item" href="faq.html">FAQ &amp; troubleshooting</a></nav><p class="sidebar-note">Public development tools · fictional examples only.<br><br>Bird’s Aren’t Real<br>RECF Team 3796B</p></aside>
+<main id="main" tabindex="-1">
+<article>
+<div class="breadcrumb"><a href="index.html">Developer SDK</a><span aria-hidden="true">/</span>Install, update, rollback</div>
+<h1>Install, update and roll back safely</h1><p class="lede">Understand the user&#x27;s project lifecycle and how independently optional packages preserve stock ownership. Learn the local version-update workflow for a contributor.</p>
+<details class="mobile-toc"><summary>On this page</summary><nav aria-label="Sections"><a href="#install">What users do after release</a><a href="#ownership">Ownership and safe removal</a><a href="#versions">Independently update an existing feature</a><a href="#release">How app and feature releases differ</a><a href="#rollback">Rollback and recovery expectations</a></nav></details>
+<section><h2 id="install">What users do after release</h2>
+<ol><li>Open the official Marketplace and unlock the protected feature catalog using their authorized credentials. Before successful authentication, the available production catalog must not be displayed.</li><li>Choose a supported existing vanilla LemLib V5 project; back it up and ensure the correct stock project template and toolchain.</li><li>Select the particular approved feature to install. Review the exact selected package and any automatically required native dependencies, or resolve conflicts by explicit choice. An unauthorized local SDK candidate cannot be installed from its scratch index.</li><li>Approve the intended transaction. Helpers install their own headers; native selections are composed into a matching archive and headers on demand. No firmware upload occurs.</li><li>Inspect changes, update includes only when necessary, explicitly use the documented API and locally clean/rebuild before physical use.</li></ol>
+<aside class="note"><p><strong>The public SDK is not the installer</strong></p><p>A candidate must be privately reviewed before it can become an approved encrypted package. Public SDK commands only create and verify local files in your development/staging directories.</p></aside></section><section><h2 id="ownership">Ownership and safe removal</h2>
+<p>The official installer uses exact source identities, compatible selection rules and ownership records. A contributed package cannot replace user-owned files, touch arbitrary destinations, write a shared umbrella header directly or remove unrelated features. Native feature composition regenerates one matching stock-based profile from the selected sources.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Operation</th><th scope="col">Expected behavior</th></tr></thead><tbody>
+<tr><td>Install additional helper</td><td>Only its owned package files and necessary generated umbrella change.</td></tr>
+<tr><td>Install additional native capability</td><td>Only the chosen native profile changes; unrelated helper versions stay pinned.</td></tr>
+<tr><td>Attempt to remove prerequisite</td><td>Denied while another selected feature requires it.</td></tr>
+<tr><td>Remove one feature</td><td>Only its owned files are removed and appropriate generated headers/archive rebuilt as needed.</td></tr>
+<tr><td>Remove final native feature</td><td>Restore original verified stock library and headers.</td></tr>
+<tr><td>Conflict or unexpected file changes</td><td>Stop and inspect rather than silently overwrite or uninstall something else.</td></tr>
+</tbody></table></div>
+<p>Use separate disposable tests to prove these expectations. A developer's SDK candidate is not authorized to alter an actual user's project or power on hardware.</p>
+</section><section><h2 id="versions">Independently update an existing feature</h2>
+<p>Start from the same private source feature, not a new scaffold. Reproduce the bug or reason for your improvement, make a focused change, and update its tests and README. Choose the next semantically appropriate version. The public SDK cannot see the authoritative version history, so the owner must check the proposed version is still available and confirm actual compatibility.</p>
+<p>For a tutorial update, preserve the old number-window pin from the fictional graph. Suppose a backward-compatible improvement adds a function or refines a documented edge case. Save changes and test again, then stage a new version:</p>
+<div class="codebox"><div class="codebar"><span>Terminal · fictional independent 0.1.1 update</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>python3 scripts/feature_release.py add \
+  --index ../private-staging/filter-010/feature-manifest-v3.json \
+  --id number-window-demo --version 0.1.1 \
+  --source ../private-contribution/extensions/number-window-demo \
+  --out ../private-staging/window-011
+
+python3 scripts/feature_release.py check \
+  --index ../private-staging/window-011/feature-manifest-v3.json \
+  --prior ../private-staging/filter-010/feature-manifest-v3.json \
+  --asset ../private-staging/window-010/number-window-demo-0.1.0.zip \
+  --asset ../private-staging/window-011/number-window-demo-0.1.1.zip \
+  --verify-tree ../private-contribution</code></pre></div><p>The output contains both original and new records. The original archive must remain byte-identical, and unrelated pins remain unchanged. Don't manually change old hashes, retag an old archive, remove old rows, or silently change a feature kind. A real incompatible API change needs explicit owner review, a suitable new version, and updated documentation describing how to migrate safely.</p></section><section><h2 id="release">How app and feature releases differ</h2>
+<p>Releasing compatible feature source updates the protected distribution catalog and encrypted package. It does not necessarily require a new Marketplace app release. An app release changes installer behavior, UI, compatibility or underlying contract; this is a separate owner-controlled workflow. Users should explicitly choose which installed features to update after authentication, review previews, and confirm any required changes.</p>
+</section><section><h2 id="rollback">Rollback and recovery expectations</h2>
+<p>Keep a clean project backup or version control checkpoint before installation. Compare exact files if the transaction is interrupted. Use the official client's recover/remove/update procedures for that project and release, not a hand-edited ledger or copied archive from an unreviewed ZIP.</p>
+<p>If a feature version cannot be restored safely, retain the user's edits, inspect the original version and documented cause, then recover in a disposable copy. Uninstall removes only owned files; never manually strip arbitrary headers that may belong to another feature or the robot. Confirm stock restoration through a real test fixture rather than claiming it from a successful package check.</p>
+</section>
+<nav class="page-nav" aria-label="Previous and next pages"><a href="feature-docs.html"><small>Previous</small>API &amp; tuning guides</a><a class="next" href="submit.html"><small>Next</small>Private submission</a></nav>
+<footer class="site-footer">Maintained by Bird’s Aren’t Real (RECF Team 3796B). Independent project, not endorsed by LemLib, VEX, PROS or RECF. <a href="https://github.com/Official-3796B/PlusLib-Developer-SDK/blob/main/LICENSE">MIT license</a>.</footer>
+</article></main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><a href="#install">What users do after release</a><a href="#ownership">Ownership and safe removal</a><a href="#versions">Independently update an existing feature</a><a href="#release">How app and feature releases differ</a><a href="#rollback">Rollback and recovery expectations</a></aside>
+</div></body></html>

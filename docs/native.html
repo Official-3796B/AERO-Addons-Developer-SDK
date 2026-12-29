@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Create a fictional native C++ algorithm with a separate entry header and implementation, then test its linkage and stage it alongside a helper.">
+<meta name="referrer" content="no-referrer">
+<title>Build a compiled native add-on · PlusLib Developer SDK</title>
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/sdk.css">
+<script defer src="assets/sdk.js"></script>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header"><a class="brand" href="index.html"><img class="brand-mark" src="assets/mark.svg" width="33" height="33" alt=""><span class="brand-text">PlusLib<span>Developer SDK</span></span></a><div class="header-actions"><a class="repo-link" href="https://github.com/Official-3796B/PlusLib-Developer-SDK">GitHub</a><a class="download" href="https://github.com/Official-3796B/PlusLib-Developer-SDK/releases/latest">Download SDK</a></div></header>
+<details class="mobile-nav"><summary>Documentation · Compiled native add-on</summary><nav aria-label="Mobile documentation"><p class='nav-heading'>Start here</p><a class="nav-item" href="index.html">Overview</a><a class="nav-item" href="setup.html">Set up tools</a><a class="nav-item" href="architecture.html">Architecture &amp; ownership</a><p class='nav-heading'>Build a feature</p><a class="nav-item" href="helper.html">Header-only helper</a><a class="nav-item" href="native.html" aria-current="page">Compiled native add-on</a><a class="nav-item" href="package.html">SDK commands &amp; schema</a><a class="nav-item" href="relationships.html">Dependencies &amp; conflicts</a><p class='nav-heading'>Prove &amp; deliver</p><a class="nav-item" href="testing.html">Test on host and VEX</a><a class="nav-item" href="feature-docs.html">API &amp; tuning guides</a><a class="nav-item" href="operations.html">Install, update, rollback</a><a class="nav-item" href="submit.html">Private submission</a><p class='nav-heading'>Reference</p><a class="nav-item" href="faq.html">FAQ &amp; troubleshooting</a></nav></details>
+<div class="site-layout">
+<aside class="sidebar"><nav aria-label="Documentation"><p class='nav-heading'>Start here</p><a class="nav-item" href="index.html">Overview</a><a class="nav-item" href="setup.html">Set up tools</a><a class="nav-item" href="architecture.html">Architecture &amp; ownership</a><p class='nav-heading'>Build a feature</p><a class="nav-item" href="helper.html">Header-only helper</a><a class="nav-item" href="native.html" aria-current="page">Compiled native add-on</a><a class="nav-item" href="package.html">SDK commands &amp; schema</a><a class="nav-item" href="relationships.html">Dependencies &amp; conflicts</a><p class='nav-heading'>Prove &amp; deliver</p><a class="nav-item" href="testing.html">Test on host and VEX</a><a class="nav-item" href="feature-docs.html">API &amp; tuning guides</a><a class="nav-item" href="operations.html">Install, update, rollback</a><a class="nav-item" href="submit.html">Private submission</a><p class='nav-heading'>Reference</p><a class="nav-item" href="faq.html">FAQ &amp; troubleshooting</a></nav><p class="sidebar-note">Public development tools · fictional examples only.<br><br>Bird’s Aren’t Real<br>RECF Team 3796B</p></aside>
+<main id="main" tabindex="-1">
+<article>
+<div class="breadcrumb"><a href="index.html">Developer SDK</a><span aria-hidden="true">/</span>Compiled native add-on</div>
+<h1>Build a compiled native add-on</h1><p class="lede">Create a fictional native C++ algorithm with a separate entry header and implementation, then test its linkage and stage it alongside a helper.</p>
+<details class="mobile-toc"><summary>On this page</summary><nav aria-label="Sections"><a href="#scaffold">1. Create the native source layout</a><a href="#code">2. Write a declaration and definition</a><a href="#test">3. Compile and link a host test</a><a href="#robot">4. Use the generated robot API safely</a><a href="#package">5. Stage the new native feature</a></nav></details>
+<section><h2 id="scaffold">1. Create the native source layout</h2>
+<p>Here the example takes two numeric samples and returns their arithmetic mean. This is a synthetic API chosen to show separate source compilation, not an actual protected feature. In real work, keep your feature small, opt-in and independently testable.</p>
+<div class="codebox"><div class="codebar"><span>Terminal · SDK root</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>python3 scripts/feature_release.py init \
+  --id sample-mean-demo --kind native-additive \
+  --name &quot;Sample Mean (fictional)&quot; \
+  --description &quot;Returns the arithmetic mean of two samples.&quot; \
+  --out ../private-contribution/extensions/sample-mean-demo</code></pre></div><div class="codebox"><div class="codebar"><span>Generated layout</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>extensions/sample-mean-demo/
+  feature.json
+  README.md
+  files/overlay/sample-mean-demo/
+    include/pluslib/addons/sample-mean-demo/api.hpp
+    src/lemlib/addons/sample-mean-demo/midpoint.cpp</code></pre></div><p>All new native source files go in this feature-owned public include and private source directory. A new feature must not replace stock headers or another feature's files. You may rename <code>midpoint.cpp</code> to <code>mean.cpp</code> within its source directory; replace the scaffold rather than keeping two definitions.</p></section><section><h2 id="code">2. Write a declaration and definition</h2><div class="codebox"><div class="codebar"><span>C++ · include/pluslib/addons/sample-mean-demo/api.hpp</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>#pragma once
+
+namespace lemlib::addons::feature_sample_mean_demo {
+double mean(double first, double second);
+}</code></pre></div><div class="codebox"><div class="codebar"><span>C++ · src/lemlib/addons/sample-mean-demo/mean.cpp</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>#include &quot;pluslib/addons/sample-mean-demo/api.hpp&quot;
+
+namespace lemlib::addons::feature_sample_mean_demo {
+double mean(double first, double second) {
+    return first / 2.0 + second / 2.0;
+}
+}</code></pre></div><p>The header declares the signature. The .cpp file provides the definition, so a caller must link the compiled implementation. Both use the real <code>lemlib::addons</code> namespace. The user-facing <code>pluslib</code> name is an alias; never open a new <code>namespace pluslib</code> block to define your compiled implementation. Explain behavior for extreme floating-point inputs, permitted units and any non-finite data limitations.</p></section><section><h2 id="test">3. Compile and link a host test</h2>
+<p>Save a test outside <code>files/</code> in the same feature directory. This test uses the isolated package header plus the actual compiled source. It checks the API linkage, not only a header declaration.</p>
+<div class="codebox"><div class="codebar"><span>C++ · tests/test.cpp</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>#include &quot;pluslib/addons/sample-mean-demo/api.hpp&quot;
+#include &lt;cassert&gt;
+#include &lt;cmath&gt;
+
+int main() {
+    using lemlib::addons::feature_sample_mean_demo::mean;
+    assert(mean(4.0, 8.0) == 6.0);
+    assert(mean(-4.0, 4.0) == 0.0);
+    assert(std::abs(mean(0.2, 0.4) - 0.3) &lt; 1e-12);
+}</code></pre></div><div class="codebox"><div class="codebar"><span>Terminal · SDK root using GCC/Clang</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>NATIVE=../private-contribution/extensions/sample-mean-demo
+OVERLAY=&quot;$NATIVE/files/overlay/sample-mean-demo&quot;
+mkdir -p ../private-staging
+c++ -std=c++17 -Wall -Wextra -Werror \
+  -I &quot;$OVERLAY/include&quot; \
+  &quot;$OVERLAY/src/lemlib/addons/sample-mean-demo/mean.cpp&quot; \
+  &quot;$NATIVE/tests/test.cpp&quot; \
+  -o ../private-staging/mean-test
+../private-staging/mean-test</code></pre></div><p>If the generated filename was left as <code>midpoint.cpp</code>, use that path in the compile command. Test a double negative/positive case, equality, arithmetic precision and behavior with invalid inputs if your actual API promises it. For a real native feature, repeat representative compile/link verification for the supported VEX V5 kernels in the <a href="testing.html">test workflow</a>.</p></section><section><h2 id="robot">4. Use the generated robot API safely</h2>
+<p>After an authorized installation in a disposable project, native feature entry declarations are brought in by the generated umbrella. Test actual integration with <code>pluslib/api.hpp</code>. This demonstration is illustrative and not an available production feature.</p>
+<div class="codebox"><div class="codebar"><span>C++ · illustrative safe src/main.cpp</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>#include &quot;main.h&quot;
+#include &quot;pluslib/api.hpp&quot;
+#include &lt;cstdio&gt;
+
+void initialize() {
+    pros::lcd::initialize();
+    const double value =
+        pluslib::addons::feature_sample_mean_demo::mean(4.0, 8.0);
+    char text[48];
+    std::snprintf(text, sizeof(text), &quot;Example mean: %.2f&quot;, value);
+    pros::lcd::set_text(1, text);
+}
+
+void disabled() {}
+void competition_initialize() {}
+void autonomous() {}
+void opcontrol() {
+    while (true) {
+        pros::delay(20);
+    }
+}</code></pre></div><aside class="note"><p><strong>Integration is explicit</strong></p><p>The code prints synthetic sample values. It never drives hardware. In a real project preserve your existing entry points, call the feature only where appropriate, and use independently validated actuator safety logic.</p></aside></section><section><h2 id="package">5. Stage the new native feature</h2>
+<p>If you completed the helper tutorial first, retain its local version record by using its proposed index as the starting point. If you're starting only with the native example, use the empty root index and a private tree containing only this feature.</p>
+<div class="codebox"><div class="codebar"><span>Terminal · SDK root, after helper tutorial</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>python3 scripts/feature_release.py add \
+  --index ../private-staging/window-010/feature-manifest-v3.json \
+  --id sample-mean-demo --version 0.1.0 \
+  --source ../private-contribution/extensions/sample-mean-demo \
+  --out ../private-staging/mean-010
+
+python3 scripts/feature_release.py check \
+  --index ../private-staging/mean-010/feature-manifest-v3.json \
+  --prior ../private-staging/window-010/feature-manifest-v3.json \
+  --asset ../private-staging/mean-010/sample-mean-demo-0.1.0.zip \
+  --verify-tree ../private-contribution</code></pre></div><p>The validator recomputes exact source bytes and checks that the earlier local record was not modified. Neither generated ZIP nor index is an official release. Explicit dependencies and exclusions can now be explored with the <a href="relationships.html">synthetic native graph tutorial</a>.</p></section>
+<nav class="page-nav" aria-label="Previous and next pages"><a href="helper.html"><small>Previous</small>Header-only helper</a><a class="next" href="package.html"><small>Next</small>SDK commands &amp; schema</a></nav>
+<footer class="site-footer">Maintained by Bird’s Aren’t Real (RECF Team 3796B). Independent project, not endorsed by LemLib, VEX, PROS or RECF. <a href="https://github.com/Official-3796B/PlusLib-Developer-SDK/blob/main/LICENSE">MIT license</a>.</footer>
+</article></main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><a href="#scaffold">1. Create the native source layout</a><a href="#code">2. Write a declaration and definition</a><a href="#test">3. Compile and link a host test</a><a href="#robot">4. Use the generated robot API safely</a><a href="#package">5. Stage the new native feature</a></aside>
+</div></body></html>

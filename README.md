@@ -5,6 +5,8 @@ Create optional C++ add-ons for LemLib/VEX V5. **Open SDK, private production fe
 
 ## Start here
 
+**[Read the complete Developer SDK documentation website](https://official-3796b.github.io/PlusLib-Developer-SDK/)** for the full development workflow, C++ examples, schema, tests, tuning documentation and private submission. The website is also included as static pages under `docs/` in the repository.
+
 1. Read [Contributing](CONTRIBUTING.md) and the [SDK tutorial](docs/TUTORIAL.md).
 2. Install Git and Python 3.9+; the SDK is standard-library-only. A host C++17 or newer compiler is recommended for development tests. Robot-native implementation testing needs the supported Arm GNU toolchain and disposable VEX V5 projects.
 3. Clone this public repository and enter it. Work in a separate **private contribution checkout**, not the SDK repository.

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Create the private README that explains exactly how your feature works, which settings users need to adjust, and how they can verify results.">
+<meta name="referrer" content="no-referrer">
+<title>Write feature API and tuning documentation · PlusLib Developer SDK</title>
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/sdk.css">
+<script defer src="assets/sdk.js"></script>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header"><a class="brand" href="index.html"><img class="brand-mark" src="assets/mark.svg" width="33" height="33" alt=""><span class="brand-text">PlusLib<span>Developer SDK</span></span></a><div class="header-actions"><a class="repo-link" href="https://github.com/Official-3796B/PlusLib-Developer-SDK">GitHub</a><a class="download" href="https://github.com/Official-3796B/PlusLib-Developer-SDK/releases/latest">Download SDK</a></div></header>
+<details class="mobile-nav"><summary>Documentation · API &amp; tuning guides</summary><nav aria-label="Mobile documentation"><p class='nav-heading'>Start here</p><a class="nav-item" href="index.html">Overview</a><a class="nav-item" href="setup.html">Set up tools</a><a class="nav-item" href="architecture.html">Architecture &amp; ownership</a><p class='nav-heading'>Build a feature</p><a class="nav-item" href="helper.html">Header-only helper</a><a class="nav-item" href="native.html">Compiled native add-on</a><a class="nav-item" href="package.html">SDK commands &amp; schema</a><a class="nav-item" href="relationships.html">Dependencies &amp; conflicts</a><p class='nav-heading'>Prove &amp; deliver</p><a class="nav-item" href="testing.html">Test on host and VEX</a><a class="nav-item" href="feature-docs.html" aria-current="page">API &amp; tuning guides</a><a class="nav-item" href="operations.html">Install, update, rollback</a><a class="nav-item" href="submit.html">Private submission</a><p class='nav-heading'>Reference</p><a class="nav-item" href="faq.html">FAQ &amp; troubleshooting</a></nav></details>
+<div class="site-layout">
+<aside class="sidebar"><nav aria-label="Documentation"><p class='nav-heading'>Start here</p><a class="nav-item" href="index.html">Overview</a><a class="nav-item" href="setup.html">Set up tools</a><a class="nav-item" href="architecture.html">Architecture &amp; ownership</a><p class='nav-heading'>Build a feature</p><a class="nav-item" href="helper.html">Header-only helper</a><a class="nav-item" href="native.html">Compiled native add-on</a><a class="nav-item" href="package.html">SDK commands &amp; schema</a><a class="nav-item" href="relationships.html">Dependencies &amp; conflicts</a><p class='nav-heading'>Prove &amp; deliver</p><a class="nav-item" href="testing.html">Test on host and VEX</a><a class="nav-item" href="feature-docs.html" aria-current="page">API &amp; tuning guides</a><a class="nav-item" href="operations.html">Install, update, rollback</a><a class="nav-item" href="submit.html">Private submission</a><p class='nav-heading'>Reference</p><a class="nav-item" href="faq.html">FAQ &amp; troubleshooting</a></nav><p class="sidebar-note">Public development tools · fictional examples only.<br><br>Bird’s Aren’t Real<br>RECF Team 3796B</p></aside>
+<main id="main" tabindex="-1">
+<article>
+<div class="breadcrumb"><a href="index.html">Developer SDK</a><span aria-hidden="true">/</span>API &amp; tuning guides</div>
+<h1>Write feature API and tuning documentation</h1><p class="lede">Create the private README that explains exactly how your feature works, which settings users need to adjust, and how they can verify results.</p>
+<details class="mobile-toc"><summary>On this page</summary><nav aria-label="Sections"><a href="#contract">Every feature needs its own guide</a><a href="#api">An API reference example</a><a href="#tuning">A calibration walkthrough for a simple setting</a><a href="#template">Complete README template</a><a href="#review">Documentation review questions</a></nav></details>
+<section><h2 id="contract">Every feature needs its own guide</h2>
+<p>The owner uses your submitted README and test evidence to build the protected guide for the approved feature. A good README lets someone understand the algorithm, safely integrate it into a project, and tune it without reading the internal implementation. Write before finalizing your candidate; if the implementation changes, revise the example and parameter descriptions to match.</p>
+<ul><li>Begin with the problem the feature solves, what it does not do, and prerequisites. Clearly explain the ownership boundary and whether it calculates values or explicitly controls devices.</li><li>Include a short setup checklist, exact public header, namespace, minimal working code and safe defaults. For numeric values specify units, ranges, sign convention, valid inputs and failure handling.</li><li>Provide API signatures matching the source. Document returns, fields, optional arguments, default values, memory/threading and timing assumptions. Include a realistic example per public function.</li><li>Write feature-specific tuning/calibration instructions. If no adjustable setting exists, state why and how to verify correct behavior instead.</li><li>List exact test commands, what passed, what failed or remains unverified, required compatibility, author credits and licensing.</li></ul>
+</section><section><h2 id="api">An API reference example</h2>
+<p>For the fictional number-window helper, the complete signature and return value are small enough for one table. A richer feature may need multiple API sections documenting objects, structs and methods separately.</p>
+<div class="codebox"><div class="codebar"><span>C++ · illustrative API</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code>namespace pluslib_extensions::feature_number_window_demo {
+constexpr bool inWindow(double reading, double lower, double upper);
+}</code></pre></div><div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Parameter</th><th scope="col">Type / units</th><th scope="col">Meaning / constraints</th></tr></thead><tbody><tr><td><code>reading</code></td><td>double, units of the measured quantity</td><td>Value being tested. A caller rejects invalid sensor state; NaN comparisons are false.</td></tr><tr><td><code>lower</code></td><td>double, same units as reading</td><td>Inclusive lower boundary. Must be ≤ upper for a valid interval.</td></tr><tr><td><code>upper</code></td><td>double, same units as reading</td><td>Inclusive upper boundary. Must be ≥ lower.</td></tr><tr><td>Return value</td><td>bool</td><td>True if ordered bounds include reading; false otherwise. No motion or global state.</td></tr></tbody></table></div><p>Do not promise a behavior that your code does not implement. If a function accepts non-finite data or reversed limits, describe the actual observed outcome. In the example, there is no hidden hardware state, PID object, or controller to tune.</p></section><section><h2 id="tuning">A calibration walkthrough for a simple setting</h2>
+<p>Suppose a fictional bench measurement uses an arbitrary numeric scale, and your test readings classify into below/inside/above a desired band. The numbers below are illustrative only; actual thresholds must come from measured data and the intended behavior.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Illustrative reading</th><th scope="col">Expected classification</th><th scope="col">Why test it?</th></tr></thead><tbody><tr><td>9.0</td><td>outside</td><td>Clearly below lower bound.</td></tr><tr><td>10.0</td><td>inside</td><td>Exact lower boundary.</td></tr><tr><td>14.0</td><td>inside</td><td>Interior point.</td></tr><tr><td>20.0</td><td>inside</td><td>Exact upper boundary.</td></tr><tr><td>21.0</td><td>outside</td><td>Clearly above upper bound.</td></tr><tr><td>NaN or sensor error</td><td>invalid / false</td><td>Reject unavailable or invalid measurements; caller decides the safe response.</td></tr></tbody></table></div><ol><li>Measure representative valid and invalid conditions with the system appropriately disabled or supervised. Confirm units and data validity before classifying samples.</li><li>Select conservative lower and upper boundaries based on actual observed ranges, not the fictional values on this page.</li><li>Verify readings at, above, and below each threshold. Record the sensitivity to noise, distance/orientation or changing conditions when relevant.</li><li>Document how the caller reacts to an invalid reading. If the helper only produces a classification, do not imply it manages motors or system safety.</li><li>Repeat under relevant conditions; record units, test setup, date, and observed error. If the feature is deterministic pure math with no calibration, say so and replace this sequence with accuracy/edge-case verification.</li></ol>
+<aside class="note"><p><strong>For more complex algorithms</strong></p><p>Give each configuration field its own suggested starting range, unit/sign convention, measured adjustment process and troubleshooting symptom. A tuning guide should say which parameters to adjust first, which measurements or plots matter, how to test stability, what not to change simultaneously, and when to stop. Use the actual feature's documented API; don't invent universal gains or safety limits.</p></aside></section><section><h2 id="template">Complete README template</h2><div class="codebox"><div class="codebar"><span>Markdown · private feature README</span><button type="button" aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code># Your feature
+Purpose, algorithm concept, and what this feature does not own.
+
+## Compatibility and prerequisites
+- Supported LemLib / PROS V5 kernels:
+- Required features, if any:
+- Conflicting features, if any:
+- Hardware and timing assumptions:
+
+## Installation and setup
+- Generated public umbrella include:
+- Actual namespace and API header:
+- Explicit configuration and activation procedure:
+- Minimal safe usage example:
+
+## API reference
+### Function or method name
+Exact declaration from source.
+- Parameters (type, units, range, defaults):
+- Return value, error/invalid behavior:
+- State, reentrancy, timing, cancellation:
+- Example and expected result:
+
+## Tuning &amp; calibration
+- Every adjustable field, units and valid range:
+- How to measure and choose conservative initial values:
+- Step-by-step adjustment and verification:
+- Symptoms of settings that are too high/low or invalid:
+- Representative edge conditions:
+- Stop/disable conditions and safe failure behavior:
+- If no tuning applies, explain why.
+
+## Tests
+- Host test commands and actual results:
+- Actual V5 compile/link results for both kernels:
+- Installation/dependency/removal checks:
+- Hardware tests actually performed, if any:
+- Known limitations and untested conditions:
+
+## Credits and license
+Original authors, upstream sources, required notices.</code></pre></div><p>Keep the guide in <code>extensions/&lt;id&gt;/README.md</code>, UTF-8, nonempty, up to 64 KiB. The public SDK validator checks the README exists and has content, but cannot certify accuracy. The author and owner review the technical claims against the exact approved source.</p></section><section><h2 id="review">Documentation review questions</h2>
+<ul><li>Can a developer find the right include and copy a safe minimal example into their project without guessing a namespace?</li><li>Does each parameter specify type, units and meaningful limits? Is the described default actually implemented?</li><li>Are setup, initialization, activation, stopping and error assumptions clear?</li><li>If the add-on requires another, does the recipe declare it? Are incompatibilities described without exposing them publicly?</li><li>Does test evidence distinguish measured real data from simulations and made-up examples?</li></ul><p>Do not post this actual feature guide publicly. Submit privately with source and tests using the <a href="submit.html">private review process</a>.</p>
+</section>
+<nav class="page-nav" aria-label="Previous and next pages"><a href="testing.html"><small>Previous</small>Test on host and VEX</a><a class="next" href="operations.html"><small>Next</small>Install, update, rollback</a></nav>
+<footer class="site-footer">Maintained by Bird’s Aren’t Real (RECF Team 3796B). Independent project, not endorsed by LemLib, VEX, PROS or RECF. <a href="https://github.com/Official-3796B/PlusLib-Developer-SDK/blob/main/LICENSE">MIT license</a>.</footer>
+</article></main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><a href="#contract">Every feature needs its own guide</a><a href="#api">An API reference example</a><a href="#tuning">A calibration walkthrough for a simple setting</a><a href="#template">Complete README template</a><a href="#review">Documentation review questions</a></aside>
+</div></body></html>
