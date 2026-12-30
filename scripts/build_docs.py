@@ -6,7 +6,7 @@ from textwrap import dedent
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "docs"
-REPO = "https://github.com/Official-3796B/PlusLib-Developer-SDK"
+REPO = "https://github.com/Official-3796B/AERO-Addons-Developer-SDK"
 RELEASE = REPO + "/releases/latest"
 PAGES = {}
 
@@ -92,14 +92,14 @@ git --version
 c++ --version''') + '''<p>For other distributions, use their native package manager. Native robot tests require the same ARM target, headers and build settings expected by the release; host GCC alone cannot prove an ARM link.</p>''') +
 section("workspace","Clone or download the SDK",'''
 <p>If you prefer not to clone anything, use the <a href="''' + RELEASE + '''">public SDK release</a> ZIP and extract it. The ZIP contains the generic tooling and offline guides. Keep the source checkout and private contribution tree separate.</p>
-''' + code("Terminal · public SDK checkout",'''git -c core.autocrlf=false clone https://github.com/Official-3796B/PlusLib-Developer-SDK.git
-cd PlusLib-Developer-SDK
+''' + code("Terminal · public SDK checkout",'''git -c core.autocrlf=false clone https://github.com/Official-3796B/AERO-Addons-Developer-SDK.git
+cd AERO-Addons-Developer-SDK
 python3 scripts/feature_release.py --help
 python3 scripts/feature_release.py check
 python3 -m unittest discover -s tests -v''') + '''
 <p>The initial check reports an empty local index. This is expected. The unit tests use fictional data and perform host C++ smoke tests when an appropriate compiler is available. Nothing contacts the protected catalog.</p>
 ''' + code("Local workspace layout",'''your-development-folder/
-  PlusLib-Developer-SDK/      # public tooling; run SDK commands here
+  AERO-Addons-Developer-SDK/      # public tooling; run SDK commands here
   private-contribution/       # your private source and tests
   private-staging/            # generated candidate ZIPs and indexes
   robot-test-421/             # disposable stock V5 project
