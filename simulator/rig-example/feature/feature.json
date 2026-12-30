@@ -1,0 +1,14 @@
+{
+  "id": "number-window-demo",
+  "kind": "helper",
+  "name": "Number Window Demo",
+  "description": "Fictional threshold check for practicing the Robot Rig workflow.",
+  "header": "pluslib_extensions/number-window-demo/api.hpp",
+  "lemlib_versions": [
+    "0.5.6"
+  ],
+  "kernel_versions": [
+    "4.2.1",
+    "4.2.2"
+  ]
+}

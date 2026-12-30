@@ -66,3 +66,5 @@ is not validation of sensor accuracy, real physics, or competition readiness.
 Keep actual feature names, archives, private telemetry, credentials and test
 reports out of public issues, docs, logs and SDK examples. The public SDK is
 for authoring; it does not unlock the private Depot.
+
+For configurable features, follow the [Robot Rig → generated C++ tutorial](RIG-CODEGEN.md). It includes a complete fictional C++ package, a saved override and a generated-program behavior case. Stateless features may omit the Rig descriptor.

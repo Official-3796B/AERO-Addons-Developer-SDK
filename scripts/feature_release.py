@@ -14,6 +14,8 @@ import re
 import stat
 import zipfile
 
+import rig_codegen
+
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = "feature-manifest-v3.json"
 MAX_INDEX = 2 * 1024 * 1024
@@ -188,6 +190,7 @@ def record(value, tag, feature):
     guide = read_plain(feature / "README.md", 65536).decode("utf-8")
     require(guide.strip(), "Every contribution needs a nonempty README.md.")
     data = source_files(feature / "files")
+    rig_codegen.verify_members(data, value, tag, meta["kind"])
     members = {name: sha(blob) for name, blob in data.items()}
     verify_inventory(value, meta["kind"], members)
     raw = canonical_zip(data)
@@ -340,7 +343,7 @@ List authors, upstream sources, relevant licenses and notices. Do not include cr
     write_new(out / "README.md", text.encode())
 
 
-def verify_archive(path, row):
+def verify_archive(path, row, value, tag):
     data = read_plain(path, MAX_PACKAGE)
     require(len(data) == row["size"] and sha(data) == row["sha256"], "Archive hash or size mismatch.")
     with zipfile.ZipFile(io.BytesIO(data)) as arch:
@@ -357,6 +360,7 @@ def verify_archive(path, row):
             blob = arch.read(info)
             require(sha(blob) == row["members"][info.filename], "Member checksum mismatch.")
             entries[info.filename] = blob
+        rig_codegen.verify_members(entries, value, tag, row["metadata"]["kind"])
         require(canonical_zip(entries) == data, "ZIP is not the reproducible SDK artifact.")
 
 
@@ -435,10 +439,10 @@ def main():
         if args.select:
             verify_selection(idx, args.select)
         for path in args.asset:
-            matches = [r for value, rows in idx["features"].items() for tag, r in rows.items()
+            matches = [(r, value, tag) for value, rows in idx["features"].items() for tag, r in rows.items()
                        if path.name == f"{value}-{tag}.zip"]
             require(len(matches) == 1, "No matching local candidate archive pin.")
-            verify_archive(path, matches[0])
+            verify_archive(path, *matches[0])
             print(f"Verified {path.name}")
         print(f"Checked local index with {len(idx['features'])} feature(s); no submitted code was executed.")
     if ext:

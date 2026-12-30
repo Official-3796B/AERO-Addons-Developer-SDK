@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "feature": {
+    "id": "number-window-demo",
+    "version": "0.1.0"
+  },
+  "generate_rig": true,
+  "files": {
+    "src/autos.cpp": "#include \"robot.hpp\"\n#include <cstdio>\n\nvoid robot::runAuto() {\n    const auto& window = robot::aero_features::number_window_demo::window;\n    std::printf(\"AERO_PROOF above %d\\n\", int(window.allows(6.0)));\n    std::printf(\"AERO_PROOF below %d\\n\", int(window.allows(4.0)));\n    std::fflush(stdout);\n}\n"
+  },
+  "config": {
+    "drive": {
+      "track_width": 12,
+      "wheel_diameter": 3.25,
+      "motor_rpm": 200,
+      "body_width": 12,
+      "body_length": 14
+    },
+    "initial_pose": {
+      "x": 0,
+      "y": 20,
+      "theta": 0
+    },
+    "motors": [
+      {
+        "id": "left1",
+        "role": "left",
+        "port": 1,
+        "rpm": 200
+      },
+      {
+        "id": "right1",
+        "role": "right",
+        "port": 2,
+        "rpm": 200
+      }
+    ],
+    "devices": [
+      {
+        "id": "imu",
+        "type": "imu",
+        "port": 3
+      }
+    ],
+    "field_obstacles": false,
+    "rig_codegen": {
+      "features": {
+        "number-window-demo": {
+          "threshold": 5.0,
+          "enabled": true
+        }
+      }
+    }
+  },
+  "field_package": null,
+  "observations": [
+    {
+      "label": "above",
+      "expected": 1,
+      "tolerance": 0
+    },
+    {
+      "label": "below",
+      "expected": 0,
+      "tolerance": 0
+    }
+  ]
+}

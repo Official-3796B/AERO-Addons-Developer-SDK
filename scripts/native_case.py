@@ -17,9 +17,13 @@ def load(path, limit=MAX):
     return json.loads(path.read_text(encoding="utf-8"),object_pairs_hook=pairs)
 def number(x): return type(x) in (int,float) and abs(x)<=1e12 and math.isfinite(x)
 def validate(c):
-    require(type(c)==dict and set(c)=={"schema","feature","files","config","field_package","observations"} and type(c["schema"])==int and c["schema"]==1,"expected native case schema 1")
+    require(type(c)==dict and set(c)-{"generate_rig"}=={"schema","feature","files","config","field_package","observations"} and type(c["schema"])==int and c["schema"]==1,"expected native case schema 1")
     ident=c["feature"]; require(type(ident)==dict and set(ident)=={"id","version"} and type(ident["id"])==str and len(ident["id"])<=40 and re.fullmatch(ID,ident["id"]) and type(ident["version"])==str and re.fullmatch(VER,ident["version"]),"invalid feature identity")
-    fs=c["files"]; require(type(fs)==dict and 1<=len(fs)<=64 and "src/main.cpp" in fs,"provide src/main.cpp and optional project files")
+    rig = c.get("generate_rig",False)
+    require(type(rig)==bool,"generate_rig must be Boolean")
+    fs=c["files"]; required="src/autos.cpp" if rig else "src/main.cpp"
+    require(type(fs)==dict and 1<=len(fs)<=64 and required in fs,"provide "+required+" and optional user-owned project files")
+    if rig: require("src/main.cpp" not in fs,"generated main.cpp cannot be supplied by a test")
     spell={}
     for name,body in fs.items():
         require(type(name)==str and len(name)<=160 and re.fullmatch(r"(?:src|include)/(?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:hpp|h|cpp)",name),"unsafe or unsupported project file")
@@ -41,8 +45,10 @@ def request(c,idx):
     f=c["feature"];require(idx.get("schema")==3,"expected native candidate index v3")
     rec=idx.get("features",{}).get(f["id"],{}).get(f["version"],{})
     require(type(rec.get("sha256"))==str and re.fullmatch(r"[a-f0-9]{64}",rec["sha256"]),"feature/version missing exact source archive pin")
-    return {"features":[dict(f,sha256=rec["sha256"])],**{k:c[k] for k in ("files","config","field_package")}}
-def verify(c,r):
+    return {**({"generate_rig":True} if c.get("generate_rig") else {}),"features":[dict(f,sha256=rec["sha256"])],**{k:c[k] for k in ("files","config","field_package")}}
+def verify(c,r,require_arm=False):
+    if require_arm: require(c.get("generate_rig") is True and r.get("rig_arm_linked") is True,"real generated V5 ARM link not verified")
+    if c.get("generate_rig"): require(r.get("rig_codegen_verified") is True,"generated Rig C++ was not compiled and run")
     require(r.get("runtime")=="sandboxed-wasm32-cpp" and r.get("stdout_truncated") is False,"not a complete bounded native C++ run")
     stdout=r.get("virtual_stdout");require(type(stdout)==str,"missing guest diagnostics")
     values={}
@@ -57,11 +63,11 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__);sub=ap.add_subparsers(dest="cmd",required=True)
     sub.add_parser("check").add_argument("case")
     p=sub.add_parser("request");p.add_argument("case");p.add_argument("--index",required=True);p.add_argument("--out",required=True,type=Path)
-    p=sub.add_parser("verify");p.add_argument("case");p.add_argument("report")
+    p=sub.add_parser("verify");p.add_argument("case");p.add_argument("report");p.add_argument("--require-arm",action="store_true")
     ns=ap.parse_args();c=validate(load(ns.case))
     if ns.cmd=="request":
         with ns.out.open("x",encoding="utf-8") as out: json.dump(request(c,load(ns.index)),out,allow_nan=False)
-    elif ns.cmd=="verify":verify(c,load(ns.report,32*1024*1024))
+    elif ns.cmd=="verify":verify(c,load(ns.report,32*1024*1024),ns.require_arm)
     print("Native case "+ns.cmd+" passed.")
 if __name__=="__main__":
     try:main()

@@ -121,3 +121,7 @@ This public process deliberately does **not** open a public PR with code or gran
 ## Contribute to the SDK tooling itself
 
 Use this public repo's normal issues or pull requests for improvements to the generic SDK, synthetic test fixtures and public tutorials. Such PRs **must not** include real feature data or confidential information. They are separate from real feature submissions and reviewed normally.
+
+### Make a feature configurable in Robot Rig
+
+For configurable features, follow the [Robot Rig → generated C++ tutorial](docs/RIG-CODEGEN.md). It includes a complete fictional C++ package, a saved override and a generated-program behavior case. Stateless features may omit the Rig descriptor.

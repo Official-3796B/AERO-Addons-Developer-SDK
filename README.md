@@ -1,5 +1,7 @@
 # AERO Addons Developer SDK
 
+**Robot Rig:** [Expose typed settings and generate C++ setup](docs/robot-rig.html) with the fictional threshold example.
+
 **Native simulator compatibility:** submit a [real C++ behavior case](docs/NATIVE-RUNTIME.md) alongside the separately pinned preview adapter. One does not replace the other.
 
 Create optional C++ add-ons for LemLib/VEX V5. **Open SDK, private production features.** Maintained by Bird’s Aren’t Real (RECF Team 3796B).
@@ -59,3 +61,5 @@ The public SDK emits new isolated source-only schema-3 candidate records for Lem
 ## License and credit
 
 [MIT license](LICENSE) and [project notice](NOTICE.md). Preserve original authorship, notices, and upstream terms. This independently maintained project is not endorsed by LemLib, PROS, VEX or RECF.
+
+For configurable features, follow the [Robot Rig → generated C++ tutorial](docs/RIG-CODEGEN.md). It includes a complete fictional C++ package, a saved override and a generated-program behavior case. Stateless features may omit the Rig descriptor.
