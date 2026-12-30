@@ -12,6 +12,8 @@ FILES = (
     "LICENSE", "NOTICE.md", "README.md", "CONTRIBUTING.md",
     "docs/SCHEMA.md", "docs/TUTORIAL.md", "feature-manifest-v3.json",
     "scripts/feature_release.py", "scripts/build_sdk.py", "tests/test_sdk.py",
+    "docs/SIMULATION.md", "scripts/simulation_release.py", "tests/test_simulation_release.py",
+    "simulator/example/descriptor.json", "simulator/example/adapter.wat", "simulator/example/adapter.wasm",
 )
 
 
@@ -27,7 +29,7 @@ def main():
             path = ROOT / name
             if not path.is_file() or path.is_symlink():
                 raise SystemExit(f"Missing or linked SDK file: {name}")
-            member = zipfile.ZipInfo(f"PlusLib-Developer-SDK/{name}", (1980, 1, 1, 0, 0, 0))
+            member = zipfile.ZipInfo(f"AERO-Addons-Developer-SDK/{name}", (1980, 1, 1, 0, 0, 0))
             member.create_system = 3
             member.external_attr = (stat.S_IFREG | 0o644) << 16
             archive.writestr(member, path.read_bytes())

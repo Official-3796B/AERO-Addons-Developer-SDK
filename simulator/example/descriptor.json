@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "mode": "wasm",
+  "feature_id": "number-window-demo",
+  "label": "Number scaling (synthetic)",
+  "description": "Fictional scalar adapter demonstrating the sandbox ABI.",
+  "config": {
+    "multiplier": {
+      "type": "number", "min": 0, "max": 4, "default": 2,
+      "label": "Multiplier", "description": "Multiply the literal numeric argument."
+    }
+  },
+  "commands": [
+    {
+      "name": "demo::scale",
+      "export": "scale",
+      "args": ["number"],
+      "config": ["multiplier"],
+      "context": [],
+      "output": "scalar"
+    }
+  ]
+}

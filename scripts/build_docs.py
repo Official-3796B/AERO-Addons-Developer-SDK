@@ -666,9 +666,30 @@ section("reference","Public reference files",'''
 <ul><li><a href="''' + REPO + '''">Developer SDK repository</a></li><li><a href="''' + RELEASE + '''">SDK release ZIP and checksums</a></li><li><a href="''' + REPO + '''/blob/main/CONTRIBUTING.md">Contributor guide source</a></li><li><a href="''' + REPO + '''/blob/main/docs/SCHEMA.md">Schema reference source</a></li><li><a href="''' + REPO + '''/blob/main/docs/TUTORIAL.md">Fictional tutorial source</a></li></ul>
 '''))
 
+page("simulation","Develop a SIM adapter","Every new or updated add-on must include a compatible deterministic simulation adapter pinned to its exact C++ package.",
+section("workflow","Required workflow", """
+<p>Build and validate your native C++ feature first. Then add an independently versioned WebAssembly adapter so AERO Addons SIM can interpret its supported literal calls. The actual adapter candidate is private, not part of the public SDK or native ZIP. The maintainer must review both before release.</p>
+<p><a href="SIMULATION.md">Complete simulation adapter reference and examples</a></p>
+""") +
+section("descriptor","Descriptor and bounded ABI", """
+<p>Use <code>schema_version: 1</code>, <code>mode: "wasm"</code>, the exact feature ID, declared numeric/boolean config and unique literal command bindings. Each binding declares exported function, ordered literal args, config and optional pose/time context. All inputs are f64 (boolean 0/1). At most 16 inputs; return one finite f64 scalar or a Wasm multi-value triple (left/right commands ±127, integer 0–5000 ms duration).</p>
+<p>Wasm must have no imports, no WASI, no start function, and use deterministic bounded behavior; runtime uses a fresh instance, fuel/memory/recursion limits. The SDK example is fictional, not a protected feature. Native names reserved by the motion parser cannot be overridden.</p>
+""") +
+section("validation","Validate and pack the adapter", code("Local private worktree", """
+python3 scripts/simulation_release.py check --manifest descriptor.json --wasm adapter.wasm
+python3 scripts/simulation_release.py pack --manifest descriptor.json --wasm adapter.wasm --feature-version 1.0.0 --feature-sha256 REVIEWED_ZIP_SHA256 --simulation-version 1.0.0 --out ../private-simulation-candidate
+python3 scripts/simulation_release.py submission-check --feature-index ../private-staging/feature/feature-manifest-v3.json --feature-zip ../private-staging/feature/feature-id-1.0.0.zip --feature-id feature-id --feature-version 1.0.0 --simulation-candidate ../private-simulation-candidate
+""") + """
+<p>Replace the placeholder with the actual reviewed feature archive SHA-256. The resulting private <code>candidate.json</code> and <code>simulation.zip</code> identify the independently versioned adapter, pinned to exact feature bytes. The final submission-check is mandatory and fails if the native ZIP version/hash or adapter is missing or mismatched. SDK preflight does not execute Wasm; actual runtime and functional tests are mandatory. See the <a href="SIMULATION.md">complete guide</a> for descriptor table, WebAssembly sample and integration.</p>
+""") +
+section("release","Private review and encrypted release","""
+<p>Submit both native and adapter candidates with tests, source/build procedure, licenses and API/tuning docs via the <a href="submit.html">private submission route</a>. The maintainer authenticates original feature catalog, checks archive inventory and exact version/hash, tests bounded runtime behavior, then seals a separate append-only adapter catalog and encrypted packages. No actual feature name, payload, catalog or password belongs in the public SDK.</p>
+<p>Authorized clients discover authenticated adapters through the encrypted Depot without requiring an app release for schema-compatible additions. Missing or unsupported simulation compatibility is a release blocker for new contributions; no arbitrary native code or untrusted Wasm runs.</p>
+"""))
+
 GROUPS = [
     ("Start here", [("index","Overview"),("setup","Set up tools"),("architecture","Architecture & ownership")]),
-    ("Build a feature", [("helper","Header-only helper"),("native","Compiled native add-on"),("package","SDK commands & schema"),("relationships","Dependencies & conflicts")]),
+    ("Build a feature", [("helper","Header-only helper"),("native","Compiled native add-on"),("simulation","Required SIM adapter"),("package","SDK commands & schema"),("relationships","Dependencies & conflicts")]),
     ("Prove & deliver", [("testing","Test on host and VEX"),("feature-docs","API & tuning guides"),("operations","Install, update, rollback"),("submit","Private submission")]),
     ("Reference", [("faq","FAQ & troubleshooting")])
 ]

@@ -11,7 +11,8 @@ Create optional C++ add-ons for LemLib/VEX V5. **Open SDK, private production fe
 2. Install Git and Python 3.9+; the SDK is standard-library-only. A host C++17 or newer compiler is recommended for development tests. Robot-native implementation testing needs the supported Arm GNU toolchain and disposable VEX V5 projects.
 3. Clone this public repository and enter it. Work in a separate **private contribution checkout**, not the SDK repository.
 4. Use the quickstart below. See the [schema/API contract](docs/SCHEMA.md) for supported flags, headers and compatibility.
-5. Submit the source privately using the [submission procedure](CONTRIBUTING.md#private-submission-and-review). Never post actual feature source or a production catalog in the public repository.
+5. Build the **required SIM adapter** using the [simulation adapter guide](docs/SIMULATION.md) and run the mandatory `submission-check` against both private candidates pinned to your exact feature ZIP.
+6. Submit the source privately using the [submission procedure](CONTRIBUTING.md#private-submission-and-review). Never post actual feature source or a production catalog in the public repository.
 
 ## Quickstart
 
@@ -47,7 +48,7 @@ This is a **local candidate**, not a trusted public release. Only the private ma
 python3 -m unittest discover -s tests -v
 ```
 
-Tests exercise deterministic archive construction, feature definitions, local dependencies/conflicts, append-only versions, and rejected layouts. If `c++` is available, they compile and run two fictional demonstration implementations on the host. Host tests do not replace VEX hardware or actual ARM tests.
+Tests include synthetic simulation adapter ABI preflight and deterministic sidecar packaging. Tests exercise deterministic archive construction, feature definitions, local dependencies/conflicts, append-only versions, and rejected layouts. If `c++` is available, they compile and run two fictional demonstration implementations on the host. Host tests do not replace VEX hardware or actual ARM tests.
 
 ## Compatibility
 

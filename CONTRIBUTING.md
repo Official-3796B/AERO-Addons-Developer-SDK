@@ -75,9 +75,13 @@ python3 scripts/feature_release.py check \
 
 `--verify-tree` compares the latest version of each item in the local index with the matching private source folder. Keep only those feature directories in your candidate tree. Use an increasing numeric version: patch for compatible fixes, minor for compatible additions, major for intentionally breaking changes. Do not overwrite old records. The owner may assign a different non-colliding ID or release version after private reconciliation; that requires regenerating the exact artifact and reviewing it again.
 
-## 6. Private submission and review
+## 6. Required AERO Addons SIM compatibility
 
-1. On GitHub, choose **New repository**, select your own account as owner, use a neutral name such as `private-submission-01`, select **Private**, and create it. Never include the feature's actual name, ID, algorithm or scope in the repository name or description. Before pushing, verify GitHub lists its visibility as Private. Keep the feature in `extensions/<id>/` with `feature.json`, `README.md`, `files/` and separate tests. Include your candidate index (not the production catalog), test commands/results, explicit notes about unresolved dependencies and license/credits. Keep passwords, tokens, personally identifiable telemetry and unrelated project code out of commits and logs.
+Every new feature or revised feature version must provide a reviewed simulation adapter pinned to the exact native feature package ZIP. Follow [the SIM adapter guide](docs/SIMULATION.md) for descriptor, restricted WebAssembly ABI, preflight and packaging. Keep the native package unchanged; the adapter is an independently versioned private candidate. Run the mandatory `simulation_release.py submission-check` command with the exact feature ZIP and sidecar as shown in the SIM guide. Include both candidates and actual implementation tests with your submission. Missing or falsely claimed compatibility is a release blocker. The maintainer verifies and runs the sidecar in the sandboxed simulator, and seals an append-only encrypted adapter catalog and payloads separately from the existing native packages. Never publish plaintext or arbitrary host-executable files.
+
+## 7. Private submission and review
+
+1. On GitHub, choose **New repository**, select your own account as owner, use a neutral name such as `private-submission-01`, select **Private**, and create it. Never include the feature's actual name, ID, algorithm or scope in the repository name or description. Before pushing, verify GitHub lists its visibility as Private. Keep the feature in `extensions/<id>/` with `feature.json`, `README.md`, `files/` and separate tests. Include your candidate index (not the production catalog), exact-version SIM adapter candidate and test commands/results, explicit notes about unresolved dependencies and license/credits. Keep passwords, tokens, personally identifiable telemetry and unrelated project code out of commits and logs.
 2. From your feature workspace, initialize Git (or clone the new repository), commit the intended files and push to the neutral private repository. For example (replace YOUR-ACCOUNT with your own account):
 
    ```sh
@@ -104,6 +108,8 @@ This public process deliberately does **not** open a public PR with code or gran
 - One independently optional feature or one explicit version update; stock project unchanged when unused.
 - Only supported source directories, documented namespace, actual API and complete README including tuning.
 - No external runtime dependency or undeclared compile prerequisites.
+- Mandatory local `submission-check` passes; native-only or mismatched candidates are not complete.
+- Required SIM adapter describes real API behavior, exact feature version/ZIP hash and has passed bounded runtime tests.
 - Candidate archives reproducible; every local record/asset/source verified. Tests do not execute unknown downloaded scripts.
 - Required/conflicting selections and removal behavior documented; private owner validates actual graph and package identity.
 - Host and ARM test results recorded accurately; no unauthorized hardware upload or competition-policy claims.
