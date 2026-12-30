@@ -84,6 +84,29 @@ class RigContractTest(unittest.TestCase):
         c=copy.deepcopy(CASE);c["files"]["src/main.cpp"]="void autonomous(){}"
         with self.assertRaises(ValueError):native.validate(c)
 
+    def test_reserved_saved_keys_and_namespace(self):
+        blocked = ("__proto__", "constructor", "prototype", "password", "passphrase", "token",
+                   "access_token", "refresh_token", "secret", "credentials", "api_key", "module_bytes",
+                   "binary", "module.wasm", "sim_plugins")
+        self.assertEqual(rig.RESERVED_SAVE_KEYS, set(blocked))
+        for key in blocked:
+            for spelling in (key, key.upper(), key.title()):
+                d=copy.deepcopy(GOOD);d["fields"][0]["key"]=spelling
+                # Keep references consistent so only the reserved key policy can reject an otherwise valid field.
+                d["objects"][0]["args"]=[{"field":spelling}]
+                with self.subTest(spelling=spelling),self.assertRaises(ValueError):
+                    rig.validate(encode(d),ID,VER)
+        for name in ("constructor","prototype","password","access-token","api-key","module-bytes",
+                     "refresh-token","sim-plugins","binary","secret","passphrase","credentials",
+                     "class","contract-assert"):
+            d={"schema":1,"feature_id":name,"version":VER,"fields":[],"objects":[],"initialize":[]}
+            with self.subTest(name=name),self.assertRaises(ValueError):rig.validate(encode(d),name,VER)
+            with self.assertRaises(ValueError):release.slug(name)
+        for key in ("id","type","port","token_count","threshold","constructor_weight"):
+            d=copy.deepcopy(GOOD);d["fields"][0]["key"]=key
+            d["objects"][0]["args"]=[{"field":key}]
+            self.assertEqual(rig.validate(encode(d),ID,VER),d)
+
     def test_optional_and_native_additive(self):
         self.assertIsNone(rig.verify_members({"include/x.h":b"ok"},ID,VER,"helper"))
         d=copy.deepcopy(GOOD)

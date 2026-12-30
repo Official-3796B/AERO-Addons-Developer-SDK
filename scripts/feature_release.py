@@ -68,6 +68,7 @@ def slug(value):
     require(isinstance(value, str) and 0 < len(value) <= 40 and ID.fullmatch(value) and
             value not in GENERIC_RESERVED, "Invalid or reserved feature ID.")
     portable(value)
+    rig_codegen.feature_namespace(value)
     return value
 
 
