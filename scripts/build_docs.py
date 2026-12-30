@@ -669,7 +669,8 @@ section("reference","Public reference files",'''
 page("simulation","Develop a SIM adapter","Every new or updated add-on must include a compatible deterministic simulation adapter pinned to its exact C++ package.",
 section("workflow","Required workflow", """
 <p>Build and validate your native C++ feature first. Then add an independently versioned WebAssembly adapter so AERO Addons SIM can interpret its supported literal calls. The actual adapter candidate is private, not part of the public SDK or native ZIP. The maintainer must review both before release.</p>
-<p><a href="SIMULATION.md">Complete simulation adapter reference and examples</a></p>
+<p><a href="SIMULATION.md">Preview adapter reference</a> · <a href="native-runtime.html">Full C++ runtime proof guide</a></p>
+<h3>Two separate proofs</h3><p>Keep the version-pinned Wasm preview sidecar. Also submit a private native test project which calls the actual C++ API through its umbrella header and measures at least two results, including a boundary or failure case. Use <code>scripts/native_case.py check simulator/native-example/case.json</code> for the fictional example. This command validates the case; the private maintainer gate must compile, link and execute the selected source package in the isolated full-C++ simulator and verify its outputs before publishing.</p>
 """) +
 section("descriptor","Descriptor and bounded ABI", """
 <p>Use <code>schema_version: 1</code>, <code>mode: "wasm"</code>, the exact feature ID, declared numeric/boolean config and unique literal command bindings. Each binding declares exported function, ordered literal args, config and optional pose/time context. All inputs are f64 (boolean 0/1). At most 16 inputs; return one finite f64 scalar or a Wasm multi-value triple (left/right commands ±127, integer 0–5000 ms duration).</p>
@@ -687,9 +688,26 @@ section("release","Private review and encrypted release","""
 <p>Authorized clients discover authenticated adapters through the encrypted Depot without requiring an app release for schema-compatible additions. Missing or unsupported simulation compatibility is a release blocker for new contributions; no arbitrary native code or untrusted Wasm runs.</p>
 """))
 
+page("native-runtime","Prove real C++ runtime compatibility","Test your actual optional robot C++ source in the isolated full runtime, separately from the lightweight preview adapter.",
+section("deliverables","Two separate proofs", """<p>Supply the source ZIP and the fixed, version-pinned preview adapter described in <a href="simulation.html">Required SIM adapter</a>. In addition, supply a small private native C++ case that calls the actual installed feature, with verifiable measurements of its behavior. Do not reimplement the algorithm in the fixture or use a fake scalar answer.</p>""") +
+section("author","Create your test case", """<ol><li>Complete and locally build the isolated feature, including its headers, source and API guide.</li><li>Copy the <a href="../simulator/native-example/case.json">fictional native case</a> to <code>native-candidates/&lt;feature-id&gt;/&lt;feature-version&gt;/case.json</code> within the private candidate checkout.</li><li>Set the exact feature ID and version. Provide <code>files</code> with <code>src/main.cpp</code>, ordinary <code>void autonomous()</code> and any additional <code>src/</code> or <code>include/</code> files. Select real headers and call the feature's actual public C++ functions.</li><li>Configure simulated hardware in <code>config</code> (units and ports must agree with the code). Use a field package or <code>null</code> for the default. A pure computation may need no devices.</li><li>Print one measured <code>AERO_PROOF</code> value per observation, using a unique label. Declare at least two expected measurements, one nominal and one boundary, failure or recovery check. Include absolute tolerance and explain units.</li></ol>""" + code("Example: a measured return", """
+// This is a fictional API call. Substitute your actual feature implementation.
+const double measured = fictional_feature::measure(sample);
+std::printf("AERO_PROOF nominal %.6f\\n", measured);
+std::fflush(stdout);
+""") + code("Check case structure", """
+python3 scripts/native_case.py check simulator/native-example/case.json
+""") + note("Structure is not behavior", "The offline checker validates the case shape and declared measurements. Actual compilation, linkage, sensor behavior and measured results must be verified by the trusted private runtime before publication.")) +
+section("verify","Maintainer: native verification", code("Generate a pinned request", """
+python3 scripts/native_case.py request case.json --index feature-manifest-v3.json --out request.json
+""") + """<p>Use the trusted private SIM runtime to regenerate and authenticate the exact reviewed package, resolve prerequisites and conflicts, compile the real source and test project into the isolated guest, and capture an actual report. Never accept an uploaded contributor report as proof. Use the checker to confirm expected measurements:</p>""" + code("Check measured output", """
+python3 scripts/native_case.py verify case.json report.json
+""") + """<p>Reject missing, duplicate, truncated or nonfinite observations, wrong runtime mode or out-of-tolerance results. Review that a deliberately wrong implementation would fail. Preserve immutable source hashes and versioned fixtures.</p>""") +
+section("limits","Privacy and hardware limits", """<p>Submit real feature sources and cases <a href="submit.html">privately</a>. The public SDK is generic and contains no official package metadata or secrets. Native C++ runs against supported virtual hardware and a bounded sandbox, not physical firmware. If your add-on requires an unsupported device or guest capability, extend and verify the simulator before claiming compatibility. Do not substitute a zero-returning stub or a hardcoded output. Physical calibration, safe practice and tournament rules remain separate.</p><p><a href="NATIVE-RUNTIME.md">Read the full Markdown reference</a> or continue to <a href="testing.html">testing</a>.</p>"""))
+
 GROUPS = [
     ("Start here", [("index","Overview"),("setup","Set up tools"),("architecture","Architecture & ownership")]),
-    ("Build a feature", [("helper","Header-only helper"),("native","Compiled native add-on"),("simulation","Required SIM adapter"),("package","SDK commands & schema"),("relationships","Dependencies & conflicts")]),
+    ("Build a feature", [("helper","Header-only helper"),("native","Compiled native add-on"),("simulation","Required SIM adapter"),("native-runtime","Native C++ runtime proof"),("package","SDK commands & schema"),("relationships","Dependencies & conflicts")]),
     ("Prove & deliver", [("testing","Test on host and VEX"),("feature-docs","API & tuning guides"),("operations","Install, update, rollback"),("submit","Private submission")]),
     ("Reference", [("faq","FAQ & troubleshooting")])
 ]

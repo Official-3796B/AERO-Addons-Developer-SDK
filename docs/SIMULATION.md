@@ -1,6 +1,8 @@
 # Simulation adapters are required for new AERO Addons features
 
-A new or updated native add-on/helper must include a compatible simulation adapter for AERO Addons SIM. The robot implementation stays ordinary C++ for LemLib/VEX, installed through Marketplace. The simulator adapter is an independent WebAssembly (Wasm) module that evaluates the supported literal calls inside the simulator's restricted runtime. No robot code is compiled or run on the desktop by submitting an adapter.
+**Native simulator compatibility:** submit a [real C++ behavior case](NATIVE-RUNTIME.md) alongside the separately pinned preview adapter. One does not replace the other.
+
+A new or updated native add-on/helper must include a compatible simulation adapter for AERO Addons SIM. The robot implementation stays ordinary C++ for LemLib/VEX, installed through Marketplace. The simulator adapter is an independent WebAssembly (Wasm) module that evaluates the supported literal calls inside the simulator's restricted runtime. The preview adapter alone never compiles the robot code. The separate private native proof compiles it for an isolated virtual robot, not the host operating system.
 
 The adapter sidecar is tied to one exact feature ZIP hash and version. Updating the adapter alone does not require changing the Marketplace app, the C++ package or all other features. The production adapter catalog and payloads are encrypted; the public SDK includes only tools and fictional examples. Do not add actual private feature code, names, manifests, secrets, real project telemetry, or generated private sidecars to this repository.
 

@@ -1,5 +1,7 @@
 # AERO Addons Developer SDK
 
+**Native simulator compatibility:** submit a [real C++ behavior case](docs/NATIVE-RUNTIME.md) alongside the separately pinned preview adapter. One does not replace the other.
+
 Create optional C++ add-ons for LemLib/VEX V5. **Open SDK, private production features.** Maintained by Bird’s Aren’t Real (RECF Team 3796B).
 
 

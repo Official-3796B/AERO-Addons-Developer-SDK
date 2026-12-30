@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "feature": {
+    "id": "number-window-demo",
+    "version": "0.1.0"
+  },
+  "files": {
+    "src/main.cpp": "#include \"main.h\"\n#include \"pluslib_extensions/api.hpp\"\n#include <cstdio>\n\nvoid autonomous() {\n    using pluslib_extensions::feature_number_window_demo::inWindow;\n    std::printf(\"AERO_PROOF inside %d\\n\", int(inWindow(5, 2, 7)));\n    std::printf(\"AERO_PROOF reversed_bounds %d\\n\", int(inWindow(5, 7, 2)));\n    std::fflush(stdout);\n}\n"
+  },
+  "config": {},
+  "field_package": null,
+  "observations": [
+    {
+      "label": "inside",
+      "expected": 1,
+      "tolerance": 0
+    },
+    {
+      "label": "reversed_bounds",
+      "expected": 0,
+      "tolerance": 0
+    }
+  ]
+}

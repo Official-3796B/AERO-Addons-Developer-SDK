@@ -12,7 +12,14 @@ FILES = (
     "LICENSE", "NOTICE.md", "README.md", "CONTRIBUTING.md",
     "docs/SCHEMA.md", "docs/TUTORIAL.md", "feature-manifest-v3.json",
     "scripts/feature_release.py", "scripts/build_sdk.py", "tests/test_sdk.py",
+    "docs/NATIVE-RUNTIME.md", "scripts/native_case.py", "simulator/native-example/case.json", "tests/test_native_case.py",
     "docs/SIMULATION.md", "scripts/simulation_release.py", "tests/test_simulation_release.py",
+    "scripts/build_docs.py", "tests/test_docs.py",
+    "docs/index.html", "docs/setup.html", "docs/architecture.html",
+    "docs/helper.html", "docs/native.html", "docs/simulation.html", "docs/native-runtime.html", "docs/package.html",
+    "docs/relationships.html", "docs/testing.html", "docs/feature-docs.html",
+    "docs/operations.html", "docs/submit.html", "docs/faq.html",
+    "docs/assets/mark.svg", "docs/assets/sdk.css", "docs/assets/sdk.js",
     "simulator/example/descriptor.json", "simulator/example/adapter.wat", "simulator/example/adapter.wasm",
 )
 

@@ -1,5 +1,7 @@
 # Contributor guide
 
+**Native simulator compatibility:** submit a [real C++ behavior case](docs/NATIVE-RUNTIME.md) alongside the separately pinned preview adapter. One does not replace the other.
+
 Welcome! This public guide is sufficient to author an independently testable feature without access to the private production repository. The tools are offline and use a deliberately empty local index. Public feature submissions contain no code; the actual submission and review are private.
 
 **Project credit:** Bird’s Aren’t Real (RECF Team 3796B). These are engineering guidelines; they do not authorize violating competition rules, third-party licenses, safety requirements or access controls. In particular, check current competition software/student-authorship rules before using code in a competition.
