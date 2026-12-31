@@ -125,3 +125,9 @@ Use this public repo's normal issues or pull requests for improvements to the ge
 ### Make a feature configurable in Robot Rig
 
 For configurable features, follow the [Robot Rig → generated C++ tutorial](docs/RIG-CODEGEN.md). It includes a complete fictional C++ package, a saved override and a generated-program behavior case. Stateless features may omit the Rig descriptor.
+
+### SIM 0.4 submission checklist: Robot Rig and localization
+
+Read the [Rig configuration and localization guide](docs/RIG-CODEGEN.md#sim-04-choose-where-your-add-on-belongs) and run the [fictional provider](simulator/rig-localization-example/feature/README.md). Decide independently: does the feature need a configuration panel, and does it supply a localization method? Declare only the appropriate optional capabilities inside the pinned, comment-only descriptor. Keep physical device declarations in Devices, not in a second feature-specific port table. State your minimum SIM version.
+
+For a provider, include both selected and installed-but-unselected cases with numeric evidence. Verify that removal/invalid pins do not leave a functioning-looking provider; never claim new preview physics from a label. Include one method-specific tuning guide explaining coordinate frame, offsets, units, calibration, rejection/disable conditions and real-world verification. A fictional method is public; your real source, names, methods, notes and published archive keys remain private.

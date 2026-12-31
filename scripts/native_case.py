@@ -23,7 +23,14 @@ def validate(c):
     require(type(rig)==bool,"generate_rig must be Boolean")
     fs=c["files"]; required="src/autos.cpp" if rig else "src/main.cpp"
     require(type(fs)==dict and 1<=len(fs)<=64 and required in fs,"provide "+required+" and optional user-owned project files")
-    if rig: require("src/main.cpp" not in fs,"generated main.cpp cannot be supplied by a test")
+    if rig:
+        # A behavioral proof must exercise the actual generated modules, even on
+        # case-insensitive filesystems. It may supply autos.cpp and custom files.
+        generated = {"src/main.cpp", "src/robot.cpp", "include/robot.hpp"}
+        for stem in ("robot_config", "chassis_config", "depot_config"):
+            generated.update({"src/"+stem+".cpp", "include/"+stem+".hpp"})
+        require(not any(isinstance(name, str) and name.lower() in generated for name in fs),
+                "generated files cannot be supplied by a verification case")
     spell={}
     for name,body in fs.items():
         require(type(name)==str and len(name)<=160 and re.fullmatch(r"(?:src|include)/(?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:hpp|h|cpp)",name),"unsafe or unsupported project file")

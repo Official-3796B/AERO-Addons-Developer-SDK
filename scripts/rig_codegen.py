@@ -64,7 +64,9 @@ def validate(raw, feature_id, version):
          "Unsafe comment terminator, line splice, trigraph or NUL byte.")
     d = json.loads(body.decode("utf-8"), object_pairs_hook=unique,
                    parse_constant=lambda _: need(False, "Nonfinite JSON number."))
-    shape(d, "schema feature_id version fields objects initialize")
+    core = {"schema", "feature_id", "version", "fields", "objects", "initialize"}
+    need(type(d) is dict and core <= set(d) <= core | {"requires_config", "localization_methods"},
+         "Unexpected Rig declaration keys.")
     need(type(d["schema"]) is int and d["schema"] == 1 and
          d["feature_id"] == feature_id and d["version"] == version, "Rig schema or identity mismatch.")
     need(isinstance(feature_id, str) and len(feature_id) <= 40 and re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", feature_id),
@@ -99,11 +101,33 @@ def validate(raw, feature_id, version):
         for part in tail:
             ident(part)
         args(o["args"])
-    for call in array(d["initialize"], 32):
-        shape(call, "object method args")
-        need(ident(call["object"]) in objects, "Unknown initialized object.")
-        ident(call["method"])
-        args(call["args"])
+    def calls(items):
+        for call in array(items, 32):
+            shape(call, "object method args")
+            need(ident(call["object"]) in objects, "Unknown initialized object.")
+            ident(call["method"])
+            args(call["args"])
+
+    calls(d["initialize"])
+    required = d.get("requires_config", bool(fields))
+    need(type(required) is bool and (required or not fields),
+         "requires_config must be Boolean and may not hide declared fields.")
+    ids = set()
+    for method in array(d.get("localization_methods", []), 8):
+        keys = {"id", "label", "mode"}
+        need(type(method) is dict and keys <= set(method) <= keys | {"initialize"},
+             "Unexpected localization method keys.")
+        mid = method["id"]
+        need(type(mid) is str and len(mid) <= 80 and mid != "odometry" and
+             re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", mid) and
+             (mid == feature_id or mid.startswith(feature_id + "-")), "Invalid localization method ID.")
+        need(mid not in ids, "Duplicate localization method ID.")
+        ids.add(mid)
+        need(type(method["label"]) is str and method["label"].strip() and re.fullmatch(r"[ -~]{1,80}", method["label"]),
+             "Invalid localization method label.")
+        need(method["mode"] in ("wall-reset", "ekf", "mcl", "native-only"),
+             "Unknown localization mode; use native-only for an unmodeled estimator.")
+        calls(method.get("initialize", []))
     return d
 
 
@@ -131,8 +155,8 @@ def main():
     args = parser.parse_args()
     need(not args.descriptor.is_symlink() and args.descriptor.is_file() and args.descriptor.stat().st_size <= LIMIT, "Invalid local descriptor.")
     d = validate(args.descriptor.read_bytes(), args.id, args.version)
-    print("Validated Rig v1: %d fields, %d objects, %d initialization calls. No contributed code executed." %
-          (len(d["fields"]), len(d["objects"]), len(d["initialize"])))
+    print("Validated Rig v1: %d fields, %d objects, %d unconditional initialization calls, %d localization methods. No contributed code executed." %
+          (len(d["fields"]), len(d["objects"]), len(d["initialize"]), len(d.get("localization_methods", []))))
 
 
 if __name__ == "__main__":

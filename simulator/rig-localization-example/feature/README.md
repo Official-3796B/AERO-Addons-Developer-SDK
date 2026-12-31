@@ -1,0 +1,9 @@
+# Beacon Offset Demo (fictional)
+
+A deliberately small provider for learning the SIM 0.4 Robot Rig contract. This is **not** a real positioning system. It corrects a scalar X value only when selected. It never opens a port, updates an actual chassis, starts a task or actuates a motor. The preview cannot invent beacon measurements: its mode is `native-only`.
+
+**API:** `Beacon(double offsetIn)` stores a signed forward X offset in inches. `enable()` enables correction; disabled is the default. `active() const` reports whether selected activation ran. `correctX(double estimatedX, double measuredX) const` returns the original estimate if disabled or the supplied measurement plus offset if enabled. Supply finite inputs in the same coordinate frame and inches. For production, validate freshness, range, frame, sensor position and units rather than applying blind corrections.
+
+**Try it:** select the exact package; set **Beacon X offset** to 3 in under Optional Configs. With **Odometry**, passing estimate 10 and measurement 20 returns **10**, and `active()` is false. Switch Localization to **Beacon X correction (demo)** and regenerate: the same inputs return **23**, and `active()` is true. Setting the offset to –2 yields 18. A wrong sign gives a repeatable error on opposite sides of the known reference. Compare several known positions before changing gains. With no real beacon or reference this exercise proves software logic only.
+
+Use `case.json` for the selected provider and `odometry-case.json` for the installed-but-unselected case. Built-in odometry must work when the example is not installed. Removing the package must remove the option; if a saved project still explicitly selects it, resolve the pin or choose odometry, never silently pretend another estimator ran. See the SDK's Robot Rig guide for packaging and private submission.

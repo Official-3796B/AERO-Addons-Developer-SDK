@@ -1,0 +1,14 @@
+{
+  "id": "beacon-offset-demo",
+  "kind": "helper",
+  "name": "Beacon Offset Demo",
+  "description": "Fictional single-axis position correction; no device or robot calls.",
+  "header": "pluslib_extensions/beacon-offset-demo/api.hpp",
+  "lemlib_versions": [
+    "0.5.6"
+  ],
+  "kernel_versions": [
+    "4.2.1",
+    "4.2.2"
+  ]
+}

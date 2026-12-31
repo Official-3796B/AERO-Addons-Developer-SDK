@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "feature": {
+    "id": "beacon-offset-demo",
+    "version": "0.1.0"
+  },
+  "generate_rig": true,
+  "files": {
+    "src/autos.cpp": "#include \"robot.hpp\"\n#include <cstdio>\nvoid robot::runAuto() {\n    const auto& b = robot::aero_features::beacon_offset_demo::beacon;\n    std::printf(\"AERO_PROOF active %d\\n\", int(b.active()));\n    std::printf(\"AERO_PROOF x %.2f\\n\", b.correctX(10.0, 20.0));\n    std::fflush(stdout);\n}\n"
+  },
+  "config": {
+    "drive": {
+      "track_width": 12,
+      "wheel_diameter": 3.25,
+      "motor_rpm": 200,
+      "body_width": 12,
+      "body_length": 14
+    },
+    "initial_pose": {
+      "x": 0,
+      "y": 20,
+      "theta": 0
+    },
+    "motors": [
+      {
+        "id": "left1",
+        "role": "left",
+        "port": 1,
+        "rpm": 200
+      },
+      {
+        "id": "right1",
+        "role": "right",
+        "port": 2,
+        "rpm": 200
+      }
+    ],
+    "devices": [
+      {
+        "id": "imu",
+        "type": "imu",
+        "port": 3
+      }
+    ],
+    "field_obstacles": false,
+    "rig_codegen": {
+      "features": {
+        "beacon-offset-demo": {
+          "offsetIn": 3.0
+        }
+      },
+      "localization_choice": "beacon-offset-demo-snap"
+    }
+  },
+  "field_package": null,
+  "observations": [
+    {
+      "label": "active",
+      "expected": 1,
+      "tolerance": 0
+    },
+    {
+      "label": "x",
+      "expected": 23,
+      "tolerance": 0
+    }
+  ]
+}

@@ -63,3 +63,5 @@ The public SDK emits new isolated source-only schema-3 candidate records for Lem
 [MIT license](LICENSE) and [project notice](NOTICE.md). Preserve original authorship, notices, and upstream terms. This independently maintained project is not endorsed by LemLib, PROS, VEX or RECF.
 
 For configurable features, follow the [Robot Rig → generated C++ tutorial](docs/RIG-CODEGEN.md). It includes a complete fictional C++ package, a saved override and a generated-program behavior case. Stateless features may omit the Rig descriptor.
+
+For SIM 0.4, see [configurable Robot Rig features and localization providers](https://official-3796b.github.io/AERO-Addons-Developer-SDK/robot-rig.html#provider), including a complete fictional C++ example, selection tests and the five editable project modules. The public SDK contains no private packages.
